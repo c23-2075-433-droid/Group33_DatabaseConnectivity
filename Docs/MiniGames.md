@@ -48,7 +48,13 @@ or **X** for a wrong one (VoiceCommand's existing Editor keyboard fallback).
 - **Points:** 10 per first-try correct answer or matched pair.
 - **Accuracy:** Hanapin/Sabihin = first-try correct ÷ words asked. A retry
   ends the question but does not count; neither does an answer after the
-  *Listen* hint has said the word. Hanap-Pares = matches ÷ pairs turned.
+  *Listen* hint has said the word. Hanap-Pares = matches ÷ counted turns.
+  A Hanap-Pares miss is free when both cards were new information - the
+  first card's partner had never been seen and the second card had never been
+  seen. It counts when the child could have known better (the partner was
+  already seen, or they turned a card they had already seen). So 3 stars
+  means a perfect memory, not a lucky first flip. The HUD's "Tries" shows
+  every turn; the results' "Wrong tries" shows only the counted ones.
 - **Stars:** 100% = 3, 80-99% = 2, 60-79% = 1, under 60% = 0. Accuracy is
   rounded *down* for display, so 79.9% never shows as 80% beside one star.
 - **Microphone trouble is never a wrong answer.** "Nothing heard",
@@ -137,9 +143,11 @@ placeholders back.
 ## Testing status
 
 - **Automated:** `Tools/compile_check.sh` - both assemblies compile with
-  warnings as errors. `Tools/test_minigame_rules.sh` - 664 checks on stars,
+  warnings as errors. `Tools/test_minigame_rules.sh` - 2476 checks on stars,
   accuracy, the level table, unlocking, randomised word picking, balanced
-  Level 4 mix, distractors, card grid, tally and save merge.
+  Level 4 mix, distractors, card grid, tally, save merge, and the Hanap-Pares
+  free-miss rule (a simulated perfect-memory player gets 3 stars on every
+  board size, 1800 shuffled boards).
 - **Unity editor / Android device:** not yet run. See the checklist below.
 
 ### Manual checklist
@@ -150,7 +158,7 @@ placeholders back.
 - [ ] Profile that finished Bahay: Level 1 open in all three games, independently.
 - [ ] Hanapin Mo!: word plays on each question and on Replay; no label before answering; wrong picture greys out and the word replays; right picture shows spelling + meaning.
 - [ ] Sabihin Mo!: mic press → listening; right word → Tama; wrong → retry; hint (Level 1 from the start, else after 2 misses); skip after 3 misses; deny mic permission → message, no wrong answer counted.
-- [ ] Hanap-Pares: never 3 cards up; mismatch turns back; board layout fits 3-8 pairs.
+- [ ] Hanap-Pares: a blind first miss leaves accuracy at 100%; turning a seen card wrongly lowers it; never 3 cards up; mismatch turns back; board layout fits 3-8 pairs.
 - [ ] Pause / Resume / Restart / Level Selection; confirm box after answering.
 - [ ] Results values; star thresholds; best score kept after a worse replay; stars total does not grow on replay.
 - [ ] Earn 1 star in L1-3 → "Level 4 is now open"; 2 stars in L4 → Level 5.

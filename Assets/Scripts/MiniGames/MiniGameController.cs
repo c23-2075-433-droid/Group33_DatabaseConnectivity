@@ -115,7 +115,7 @@ public abstract class MiniGameController : MonoBehaviour
 
     /// <summary>True once anything has been answered - the point after which leaving loses something.</summary>
     protected virtual bool HasProgress =>
-        Tally != null && (Tally.Questions > 0 || Tally.WrongAttempts > 0 || Tally.PairAttempts > 0);
+        Tally != null && (Tally.Questions > 0 || Tally.WrongAttempts > 0 || Tally.PairTurns > 0);
 
     private void AskRestart()
     {

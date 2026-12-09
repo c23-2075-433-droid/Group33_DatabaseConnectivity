@@ -420,6 +420,41 @@ public static class MiniGameRules
 /// errored - which takes it out of the count altogether. A broken microphone
 /// is not a wrong answer.
 /// </summary>
+/// <summary>
+/// Which Hanap-Pares cards the child has already seen, so a miss is only
+/// scored when it was avoidable.
+///
+/// The first turns of a memory game are blind: no one can know where a
+/// card's partner is before it has been turned over, so scoring those misses
+/// would make 3 stars a matter of luck. A miss counts when
+///   - the first card's partner had already been seen (they could have found it), or
+///   - the second card had already been seen (they turned a card they knew was wrong).
+/// Otherwise both cards were new information and the miss is free.
+///
+/// Cards are named by any stable key; partners share a word and differ in face.
+/// </summary>
+public class PairsRecall
+{
+    private readonly HashSet<string> seen = new HashSet<string>();
+
+    public static string Key(string word, bool pictureCard) =>
+        (word ?? "").Trim().ToLowerInvariant() + (pictureCard ? "#picture" : "#word");
+
+    public bool Seen(string key) => seen.Contains(key);
+
+    /// <summary>
+    /// Call once per pair turned, BEFORE recording it. Returns whether a miss
+    /// on this pair should count against the child, then remembers both cards.
+    /// </summary>
+    public bool MissCounts(string firstKey, string firstPartnerKey, string secondKey)
+    {
+        bool counts = seen.Contains(firstPartnerKey) || seen.Contains(secondKey);
+        seen.Add(firstKey);
+        seen.Add(secondKey);
+        return counts;
+    }
+}
+
 public class MiniGameTally
 {
     public int Questions { get; private set; }
@@ -484,12 +519,24 @@ public class MiniGameTally
         open = false;
     }
 
-    public void PairAttempt(bool matched)
+    /// <summary>
+    /// One pair of cards turned in Hanap-Pares. A match always counts. A miss
+    /// counts only when the child could have known better (see
+    /// PairsRecall.MissCounts); a blind miss is learning, not a mistake.
+    /// </summary>
+    public void PairAttempt(bool matched, bool missCounts = true)
     {
-        PairAttempts++;
-        if (matched) PairMatches++;
-        else WrongAttempts++;
+        PairTurns++;
+        if (matched) { PairAttempts++; PairMatches++; }
+        else if (missCounts) { PairAttempts++; WrongAttempts++; }
+        else FreeMisses++;
     }
+
+    /// <summary>Every pair turned, counted or not - what the HUD shows as "Tries".</summary>
+    public int PairTurns { get; private set; }
+
+    /// <summary>Misses where neither card could have been known. Not scored.</summary>
+    public int FreeMisses { get; private set; }
 
     public bool IsPairs { get; set; }
 

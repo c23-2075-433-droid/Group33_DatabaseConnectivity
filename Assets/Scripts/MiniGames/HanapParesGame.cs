@@ -10,7 +10,9 @@ using UnityEngine.UI;
 ///
 /// Never more than two unmatched cards are face up: the board ignores taps
 /// from the moment a second card turns until that pair is settled.
-/// Accuracy is matches over attempts (one attempt = one pair of cards turned).
+/// Accuracy is matches over counted attempts. A miss on two cards the child
+/// could not have known about yet is free (PairsRecall), so a perfect memory
+/// can earn 3 stars without a lucky first flip.
 /// </summary>
 public class HanapParesGame : MiniGameController
 {
@@ -34,6 +36,7 @@ public class HanapParesGame : MiniGameController
     private bool busy;
     private int pairs;
     private int matched;
+    private readonly PairsRecall recall = new PairsRecall();
 
     protected override string BeginLevel()
     {
@@ -109,7 +112,11 @@ public class HanapParesGame : MiniGameController
     {
         bool match = string.Equals(a.Word, b.Word, System.StringComparison.OrdinalIgnoreCase)
                      && a.IsPictureCard != b.IsPictureCard;
-        Tally.PairAttempt(match);
+        bool missCounts = recall.MissCounts(
+            PairsRecall.Key(a.Word, a.IsPictureCard),
+            PairsRecall.Key(a.Word, !a.IsPictureCard),
+            PairsRecall.Key(b.Word, b.IsPictureCard));
+        Tally.PairAttempt(match, missCounts);
         UpdateProgress();
 
         if (match)
@@ -142,6 +149,6 @@ public class HanapParesGame : MiniGameController
 
     private void UpdateProgress()
     {
-        if (hud != null) hud.SetProgress("Pairs " + matched + " of " + pairs + "   Tries " + Tally.PairAttempts);
+        if (hud != null) hud.SetProgress("Pairs " + matched + " of " + pairs + "   Tries " + Tally.PairTurns);
     }
 }

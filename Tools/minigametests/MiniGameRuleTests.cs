@@ -26,6 +26,7 @@ public static class MiniGameRuleTests
         WordPicking();
         Grid();
         Tally();
+        PairsRecallTests();
         Records();
 
         Console.WriteLine(passed + " passed, " + failed + " failed");
@@ -188,6 +189,94 @@ public static class MiniGameRuleTests
         Eq(1, pairs.Stars, "75% is 1 star");
         Eq(30, pairs.Points, "10 per pair");
         Eq(1, pairs.WrongAttempts, "1 wrong try");
+    }
+
+    private static void PairsRecallTests()
+    {
+        string aw = PairsRecall.Key("Aso", false), ap = PairsRecall.Key("Aso", true);
+        string bw = PairsRecall.Key("Bag", false), bp = PairsRecall.Key("Bag", true);
+        string cw = PairsRecall.Key("Lapis", false);
+        Check(PairsRecall.Key(" aso ", false) == aw, "key ignores case and spaces");
+
+        PairsRecall r = new PairsRecall();
+        Check(!r.MissCounts(aw, ap, bw), "two new cards: blind miss is free");
+        Check(r.MissCounts(ap, aw, cw), "first card's partner was seen: miss counts");
+        PairsRecall r2 = new PairsRecall();
+        r2.MissCounts(aw, ap, bw);
+        Check(r2.MissCounts(cw, PairsRecall.Key("Lapis", true), bw), "turning a known wrong card counts");
+        PairsRecall r3 = new PairsRecall();
+        r3.MissCounts(aw, ap, bw);
+        Check(r3.MissCounts(bp, bw, ap), "known partner of first card counts");
+        PairsRecall r4 = new PairsRecall();
+        r4.MissCounts(aw, ap, bw);
+        Check(!r4.MissCounts(cw, PairsRecall.Key("Lapis", true), PairsRecall.Key("Sabon", true)), "new card + new card again is free");
+
+        MiniGameTally t = new MiniGameTally { IsPairs = true };
+        t.PairAttempt(false, false); t.PairAttempt(false, false); t.PairAttempt(true); t.PairAttempt(true);
+        Eq(4, t.PairTurns, "all turns shown as tries");
+        Eq(2, t.FreeMisses, "2 free misses");
+        Eq(2, t.Denominator, "free misses not scored");
+        Eq(0, t.WrongAttempts, "no wrong tries");
+        Eq(3, t.Stars, "perfect recall is 3 stars");
+
+        // A player with perfect memory, on every board size, many shuffles: always 3 stars.
+        // A forgetful player (never uses memory) must still be able to score below 3.
+        Random rng = new Random(7);
+        bool forgetfulBelow3 = false;
+        for (int pairs = 3; pairs <= 8; pairs++)
+            for (int run = 0; run < 300; run++)
+            {
+                Eq(3, PlayPairs(pairs, rng, true).Stars, "perfect memory, " + pairs + " pairs = 3 stars");
+                if (PlayPairs(pairs, rng, false).Stars < 3) forgetfulBelow3 = true;
+            }
+        Check(forgetfulBelow3, "a player who ignores what they saw can get under 3 stars");
+    }
+
+    /// <summary>Plays one Hanap-Pares board. memory = always use what has been seen.</summary>
+    private static MiniGameTally PlayPairs(int pairs, Random rng, bool memory)
+    {
+        List<string> deck = new List<string>();
+        for (int i = 0; i < pairs; i++) { deck.Add(PairsRecall.Key("w" + i, false)); deck.Add(PairsRecall.Key("w" + i, true)); }
+        MiniGameRules.Shuffle(deck, rng);
+        string Partner(string k) => k.EndsWith("#word") ? k.Replace("#word", "#picture") : k.Replace("#picture", "#word");
+
+        MiniGameTally t = new MiniGameTally { IsPairs = true };
+        PairsRecall recall = new PairsRecall();
+        HashSet<string> gone = new HashSet<string>();
+        int guard = 0;
+        while (gone.Count < deck.Count && guard++ < 1000)
+        {
+            List<string> left = deck.FindAll(k => !gone.Contains(k));
+            string first = null, second = null;
+            if (memory)
+            {
+                // A known pair still on the board? take it.
+                foreach (string k in left)
+                    if (recall.Seen(k) && recall.Seen(Partner(k))) { first = k; second = Partner(k); break; }
+                if (first == null)
+                {
+                    List<string> unseen = left.FindAll(k => !recall.Seen(k));
+                    first = unseen[rng.Next(unseen.Count)];
+                    if (recall.Seen(Partner(first))) second = Partner(first);
+                    else
+                    {
+                        List<string> rest = unseen.FindAll(k => k != first);
+                        second = rest.Count > 0 ? rest[rng.Next(rest.Count)] : Partner(first);
+                    }
+                }
+            }
+            else
+            {
+                first = left[rng.Next(left.Count)];
+                List<string> rest = left.FindAll(k => k != first);
+                second = rest[rng.Next(rest.Count)];
+            }
+            bool match = second == Partner(first);
+            bool counts = recall.MissCounts(first, Partner(first), second);
+            t.PairAttempt(match, counts);
+            if (match) { gone.Add(first); gone.Add(second); }
+        }
+        return t;
     }
 
     private static void Records()
