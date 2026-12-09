@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00f9002b3003409baafaa200dc1d8923, type: 3}
+  m_Name: MiniGameCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::MiniGameCatalog
+  games:
+  - id: 0
+    title: Hanapin Mo!
+    description: Listen to the word, then tap the picture that matches.
+    color: {r: 0.16, g: 0.45, b: 0.85, a: 1}
+    icon: {fileID: 0}
+    sceneName: MiniGame_HanapinMo
+    levels:
+    - level: 1
+      pool: 1
+      questionCount: 5
+      choiceCount: 2
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 2
+      pool: 2
+      questionCount: 5
+      choiceCount: 3
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 3
+      pool: 3
+      questionCount: 8
+      choiceCount: 4
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 4
+      pool: 4
+      questionCount: 10
+      choiceCount: 4
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 5
+      pool: 5
+      questionCount: 15
+      choiceCount: 4
+      pairCount: 0
+      hintsFromStart: 0
+  - id: 1
+    title: Sabihin Mo!
+    description: Look at the picture, press the microphone and say the Filipino word.
+    color: {r: 0.18, g: 0.62, b: 0.3, a: 1}
+    icon: {fileID: 0}
+    sceneName: MiniGame_SabihinMo
+    levels:
+    - level: 1
+      pool: 1
+      questionCount: 5
+      choiceCount: 0
+      pairCount: 0
+      hintsFromStart: 1
+    - level: 2
+      pool: 2
+      questionCount: 5
+      choiceCount: 0
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 3
+      pool: 3
+      questionCount: 8
+      choiceCount: 0
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 4
+      pool: 4
+      questionCount: 10
+      choiceCount: 0
+      pairCount: 0
+      hintsFromStart: 0
+    - level: 5
+      pool: 5
+      questionCount: 15
+      choiceCount: 0
+      pairCount: 0
+      hintsFromStart: 0
+  - id: 2
+    title: Hanap-Pares
+    description: Turn over two cards at a time. Match each word with its picture.
+    color: {r: 0.52, g: 0.3, b: 0.78, a: 1}
+    icon: {fileID: 0}
+    sceneName: MiniGame_HanapPares
+    levels:
+    - level: 1
+      pool: 1
+      questionCount: 0
+      choiceCount: 0
+      pairCount: 3
+      hintsFromStart: 0
+    - level: 2
+      pool: 2
+      questionCount: 0
+      choiceCount: 0
+      pairCount: 4
+      hintsFromStart: 0
+    - level: 3
+      pool: 3
+      questionCount: 0
+      choiceCount: 0
+      pairCount: 5
+      hintsFromStart: 0
+    - level: 4
+      pool: 4
+      questionCount: 0
+      choiceCount: 0
+      pairCount: 6
+      hintsFromStart: 0
+    - level: 5
+      pool: 5
+      questionCount: 0
+      choiceCount: 0
+      pairCount: 8
+      hintsFromStart: 0

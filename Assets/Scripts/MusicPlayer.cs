@@ -135,6 +135,9 @@ public class MusicPlayer : MonoBehaviour
         if (string.IsNullOrEmpty(sceneName)) return null;
 
         if (sceneName.StartsWith("MainMenu")) return "music_menu";
+        // The Mini Games screen carries the menu track on; the three game
+        // scenes get none - one is all listening, one is all microphone.
+        if (sceneName == MiniGameCatalog.MenuSceneName) return "music_menu";
         if (sceneName.StartsWith("LevelSelect")) return "music_journey";
         if (sceneName.StartsWith("Chapter1")) return "music_bahay";
         if (sceneName.StartsWith("Chapter2")) return "music_paaralan";

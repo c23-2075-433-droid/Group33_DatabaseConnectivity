@@ -59,9 +59,11 @@ public class PlayerProfile
     /// learned, which is what a parent or a teacher would ask about.</summary>
     public List<string> wordsLearned = new List<string>();
 
-    /// <summary>One entry per mini game. Nothing writes to this yet - there are
-    /// no mini games - but the shape is here so the first one does not need a
-    /// save-file migration to record a score.</summary>
+    /// <summary>One entry per mini game LEVEL - Hanapin Mo! level 3 is one
+    /// entry. Written by MiniGameProgress. Separate from totalPoints and
+    /// sceneStars on purpose: mini game points and stars never reach the
+    /// leaderboard, so replaying an easy level cannot farm a rank. See
+    /// MiniGameScore for how an older save with this list empty reads in.</summary>
     public List<MiniGameScore> miniGames = new List<MiniGameScore>();
 
     /// <summary>Almanac entries unlocked, by key. Same story as miniGames: the
@@ -143,11 +145,4 @@ public class SceneStars
     public int stars;
 }
 
-/// <summary>One mini game's record.</summary>
-[Serializable]
-public class MiniGameScore
-{
-    public string game;
-    public int bestScore;
-    public int timesPlayed;
-}
+// MiniGameScore, the entries of miniGames, lives in MiniGames/MiniGameRecords.cs.

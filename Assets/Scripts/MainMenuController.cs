@@ -38,9 +38,8 @@ public class MainMenuController : MonoBehaviour
     [Tooltip("ADVENTURE - the story levels. Opens the journey map straight away; " +
               "the nickname is asked for once, on the first launch after install.")]
     public Button adventureButton;
-    [Tooltip("MINI GAME - drawn and clickable, but deliberately does nothing yet. " +
-              "There are no mini games to open, and a button that loads a stub " +
-              "screen would be a worse lie than one that sits still.")]
+    [Tooltip("MINI GAME - opens the Mini Games screen (the three game cards), never a " +
+              "game directly. See MiniGamesMenuController.")]
     public Button miniGamesButton;
     public Button settingsButton;
     public Button aboutButton;
@@ -78,7 +77,7 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         if (adventureButton != null) adventureButton.onClick.AddListener(OnAdventurePressed);
-        // miniGamesButton is left unwired on purpose - see its tooltip.
+        if (miniGamesButton != null) miniGamesButton.onClick.AddListener(OnMiniGamesPressed);
         if (settingsButton != null) settingsButton.onClick.AddListener(OnSettingsPressed);
         if (aboutButton != null) aboutButton.onClick.AddListener(OnAboutPressed);
         if (settingsCloseButton != null) settingsCloseButton.onClick.AddListener(() => settingsPanel.SetActive(false));
@@ -292,6 +291,22 @@ public class MainMenuController : MonoBehaviour
         VocabularyMemory.Reset();
 
         SceneManager.LoadScene(levelSelectSceneName);
+    }
+
+    /// <summary>
+    /// MINI GAME opens the selection screen, not a game. Mini games are practice
+    /// for words already met in the story, so there is nothing to reset here -
+    /// VocabularyMemory belongs to Adventure and is left as it is.
+    /// </summary>
+    private void OnMiniGamesPressed()
+    {
+        if (!Application.CanStreamedLevelBeLoaded(MiniGameCatalog.MenuSceneName))
+        {
+            Debug.LogError("[SALINLAHI] The '" + MiniGameCatalog.MenuSceneName + "' scene is not in Build Settings. " +
+                           "Run Tools > SALINLAHI > Build Mini Games Scenes.");
+            return;
+        }
+        MiniGameSession.OpenGamesMenu();
     }
 
     private void OnSettingsPressed()

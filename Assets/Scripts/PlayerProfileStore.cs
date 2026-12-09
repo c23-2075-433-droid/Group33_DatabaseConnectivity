@@ -328,26 +328,39 @@ public static class PlayerProfileStore
         Save();
     }
 
-    /// <summary>Records a mini game result. Nothing calls this yet; it is here
-    /// so the first mini game does not need the save file to change shape.</summary>
-    public static void RecordMiniGame(string game, int score)
+    /// <summary>
+    /// Records one finished play of a mini game level, keeping the best of
+    /// every figure (see MiniGameRecords.Merge), and saves straight away so a
+    /// result survives the app being closed on the results screen.
+    ///
+    /// Touches nothing but miniGames: not totalPoints, not sceneStars, not
+    /// wordsLearned. Mini game points stay off the leaderboard, and practising
+    /// a word in a mini game is not the same as having learned it in the story.
+    /// </summary>
+    public static MiniGameMergeResult RecordMiniGame(string game, int level, int score, int stars, int accuracy)
     {
-        if (string.IsNullOrWhiteSpace(game)) return;
+        if (string.IsNullOrWhiteSpace(game) || level < 1) return new MiniGameMergeResult();
         PlayerProfile profile = Active;
-        foreach (MiniGameScore entry in profile.miniGames)
+        MiniGameScore entry = MiniGameRecords.Find(profile.miniGames, game, level);
+        if (entry == null)
         {
-            if (entry.game != game) continue;
-            entry.timesPlayed++;
-            if (score > entry.bestScore) entry.bestScore = score;
-            Save();
-            return;
+            entry = new MiniGameScore { game = game, level = level };
+            profile.miniGames.Add(entry);
         }
-        profile.miniGames.Add(new MiniGameScore { game = game, bestScore = score, timesPlayed = 1 });
+        MiniGameMergeResult result = MiniGameRecords.Merge(entry, score, stars, accuracy);
+        profile.lastPlayedAt = Now();
         Save();
+        return result;
     }
 
-    /// <summary>Unlocks an Almanac entry. Same story as RecordMiniGame: the
-    /// book on the menu is decoration until there is an Almanac behind it.</summary>
+    /// <summary>A mini game level's record on the playing profile, or null if it has never been finished.</summary>
+    public static MiniGameScore MiniGameRecord(string game, int level)
+    {
+        return MiniGameRecords.Find(Active.miniGames, game, level);
+    }
+
+    /// <summary>Unlocks an Almanac entry. Nothing calls this yet: the book on
+    /// the menu is decoration until there is an Almanac behind it.</summary>
     public static void UnlockAlmanacEntry(string key)
     {
         if (string.IsNullOrWhiteSpace(key)) return;
@@ -479,6 +492,8 @@ public static class PlayerProfileStore
             if (p.sceneStars == null) p.sceneStars = new List<SceneStars>();
             if (p.wordsLearned == null) p.wordsLearned = new List<string>();
             if (p.miniGames == null) p.miniGames = new List<MiniGameScore>();
+            p.miniGames.RemoveAll(m => m == null);
+            foreach (MiniGameScore m in p.miniGames) MiniGameRecords.Repair(m);
             if (p.almanacEntries == null) p.almanacEntries = new List<string>();
             if (p.leaderboardToken == null) p.leaderboardToken = "";
             if (p.syncedNickname == null) p.syncedNickname = "";

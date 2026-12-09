@@ -1,0 +1,367 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e93fabf9a9b84b2d92aac06b98254352, type: 3}
+  m_Name: MiniGameVocabulary
+  m_EditorClassIdentifier: Assembly-CSharp::MiniGameVocabulary
+  words:
+  - word: Bangon
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: b660160bdc861481084e2c9d076ebc38, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: sit
+  - word: Tayo
+    chapters: 0100000002000000i
+    picture: {fileID: 21300000, guid: b2de4d32fca284bd6a3a3749ce228979, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: stand
+  - word: Lakad
+    chapters: 010000000200000003000000i
+    picture: {fileID: 21300000, guid: 3fe8e0d3653d4033919b7fe1b9bc86f4, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 7f8be87432f8540f4909545488012e3b, type: 3}
+    - {fileID: 21300000, guid: 3fe8e0d3653d4033919b7fe1b9bc86f4, type: 3}
+    - {fileID: 21300000, guid: 2563bf53c38344cf8d8b9b2ff35b09aa, type: 3}
+    - {fileID: 21300000, guid: 13b62031a75a46b1a0e0663a142c8ca6, type: 3}
+    confusionGroup: stand
+  - word: Kaliwa
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 0d4391b2493d474a99ed476ba313b781, type: 3}
+    flipPicture: 1
+    frames: []
+    confusionGroup: 
+  - word: Kanan
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 0d4391b2493d474a99ed476ba313b781, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Bukas
+    chapters: 0100000002000000i
+    picture: {fileID: 21300000, guid: 06e1c1fc007193118fbe94e0ab9d9644, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Ilaw
+    chapters: 01000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Tuwalya
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 11b7ce1188f149dea6f8a0e02fcf282c, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: bath
+  - word: Sabon
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 30a3b21332dd4b38be8499399b89dc08, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Maligo
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: ff066124c7224d5d99c240b5d232c45a, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: bath
+  - word: Sipilyo
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: ea7047bedc8e4a8fa00e504ba8703bca, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Suklay
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 14d8db349e414ab4ac9fc545523f9d17, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Damit
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 98bd738f2ffe49979e9c83fe7f35fd2c, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Medyas
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 267fd12121384f95a8830363bcf2afff, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Sapatos
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: f36aa85d363f47c58a62b501c3bb7afb, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Bag
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: 43ac9718359c493eac159aab462bb8ac, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Kunin
+    chapters: 0100000002000000i
+    picture: {fileID: 21300000, guid: ae48b8148eee485aa0cf916b50535f0d, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: cc9d8812632c4971b7b6d2175b9519c1, type: 3}
+    - {fileID: 21300000, guid: ae48b8148eee485aa0cf916b50535f0d, type: 3}
+    - {fileID: 21300000, guid: b01368b13c24497f9b0fd6ef8266a5fd, type: 3}
+    - {fileID: 21300000, guid: d9ee703b54f947f6995fa5b9e77e0b87, type: 3}
+    confusionGroup: take
+  - word: Upo
+    chapters: 010000000200000003000000i
+    picture: {fileID: 21300000, guid: fce192057a4541cdbf7e6364514e1b65, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: sit
+  - word: Pagkain
+    chapters: 01000000i
+    picture: {fileID: 21300000, guid: ca91609866694580a339bbd6163cef4c, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: eat
+  - word: Kain
+    chapters: 010000000200000003000000i
+    picture: {fileID: 21300000, guid: f8041d88476b4840b848c6e3a30694ee, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: f8041d88476b4840b848c6e3a30694ee, type: 3}
+    - {fileID: 21300000, guid: c7c664859a254599ad16c11424554b2b, type: 3}
+    confusionGroup: eat
+  - word: Inom
+    chapters: 010000000200000003000000i
+    picture: {fileID: 21300000, guid: 5626c295c28e48fba3a3b15040cf089b, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: e42a049023a243d9b423347b69deff84, type: 3}
+    - {fileID: 21300000, guid: 5626c295c28e48fba3a3b15040cf089b, type: 3}
+    confusionGroup: 
+  - word: Linis
+    chapters: 01000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Bati
+    chapters: 0200000003000000i
+    picture: {fileID: 21300000, guid: 73d1cc63397b4d64ad5170390dc69abb, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 38547c8bbcb24701b15b206e3de179b6, type: 3}
+    - {fileID: 21300000, guid: 73d1cc63397b4d64ad5170390dc69abb, type: 3}
+    - {fileID: 21300000, guid: f310fc84fa5c462b9bdb786f9f347e9f, type: 3}
+    - {fileID: 21300000, guid: 73d1cc63397b4d64ad5170390dc69abb, type: 3}
+    confusionGroup: hand
+  - word: Pasok
+    chapters: 0200000003000000i
+    picture: {fileID: 21300000, guid: ed7abb5bcec2f4049a8c47eb7aa22997, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: stand
+  - word: Takbo
+    chapters: 0200000003000000i
+    picture: {fileID: 21300000, guid: 1fa4f2cdaeb9b624484bc9b9ac96bf80, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 1fa4f2cdaeb9b624484bc9b9ac96bf80, type: 3}
+    - {fileID: 21300000, guid: 7f3e028550ea9234aad1675cc1f6eacc, type: 3}
+    confusionGroup: 
+  - word: Kinig
+    chapters: 02000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Kuha
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: 2f5638b7b5471d544929657b455f3f78, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 2abeaf6f949d3a840968e1fd9f7dd605, type: 3}
+    - {fileID: 21300000, guid: 2f5638b7b5471d544929657b455f3f78, type: 3}
+    - {fileID: 21300000, guid: 149e8728a62622c43a837b0013afd1ce, type: 3}
+    confusionGroup: take
+  - word: Lapis
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: 29eb13ebf3e04804c91d0d5d072ca83b, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Aklat
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: ffa3c785c13d913429f0d377c4e4661b, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Basa
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: e4e42fb22a0d489880859604ddd8a179, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 5600f2c53a854584b7bf01ddc6c39ffd, type: 3}
+    - {fileID: 21300000, guid: e4e42fb22a0d489880859604ddd8a179, type: 3}
+    - {fileID: 21300000, guid: 45e87c0f4f89431dafcea88217056917, type: 3}
+    - {fileID: 21300000, guid: bdcb136ef55a49c29a21d782534b97a3, type: 3}
+    confusionGroup: desk
+  - word: Sulat
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: bdf612ca9a9643ec8d6a7f32796df019, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: f7cb9e67903148e7b3136efdc3ca0ad5, type: 3}
+    - {fileID: 21300000, guid: b606051cec0147cc83b430b90fcc2043, type: 3}
+    - {fileID: 21300000, guid: bdf612ca9a9643ec8d6a7f32796df019, type: 3}
+    - {fileID: 21300000, guid: 28d782602dd3407da3e0516bc55ece7b, type: 3}
+    - {fileID: 21300000, guid: e0e9612ae49744038768afb71e6bcbab, type: 3}
+    confusionGroup: desk
+  - word: Sagot
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: 5bd634e2b9454200971f13ae3e84279c, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 5bd634e2b9454200971f13ae3e84279c, type: 3}
+    - {fileID: 21300000, guid: ab3cf34036c14ff7a72997a9f9dc6bee, type: 3}
+    confusionGroup: hand
+  - word: Ligpit
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: f8abe8d3632256548a28dcec0e13d828, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: f8abe8d3632256548a28dcec0e13d828, type: 3}
+    - {fileID: 21300000, guid: 854582aba7777bc42a21e3acb4c90144, type: 3}
+    - {fileID: 21300000, guid: 14fccf185457ef742badd8ee65787fbe, type: 3}
+    confusionGroup: desk
+  - word: Tapon
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: 0b96e8d6959ff314bb2db795b6ef40a9, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Paalam
+    chapters: 0200000003000000i
+    picture: {fileID: 21300000, guid: fc32b7b6ecb34128ae6d159336f904da, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 48a82d243345471c9ae6c09414f0e6c0, type: 3}
+    - {fileID: 21300000, guid: fc32b7b6ecb34128ae6d159336f904da, type: 3}
+    - {fileID: 21300000, guid: 43eb3fa166a54fe68ad7e6d62ce2cd09, type: 3}
+    - {fileID: 21300000, guid: fc32b7b6ecb34128ae6d159336f904da, type: 3}
+    confusionGroup: hand
+  - word: Alis
+    chapters: 02000000i
+    picture: {fileID: 21300000, guid: 251cdd81917d45f38418d54debddc378, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: 7eb669b2d34241a7b4b0eb58ded0303d, type: 3}
+    - {fileID: 21300000, guid: 251cdd81917d45f38418d54debddc378, type: 3}
+    - {fileID: 21300000, guid: bc5ce95668864c568f41b1cdfeed964d, type: 3}
+    - {fileID: 21300000, guid: 0832e3cbed72454c8c172d688e7df9c6, type: 3}
+    confusionGroup: stand
+  - word: Tingin
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Tuwa
+    chapters: 03000000i
+    picture: {fileID: 21300000, guid: 4312443ea9c78774cab93c21aa0a8ec7, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Akyat
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Dausdos
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Sakay
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Tulak
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Talon
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Kumusta
+    chapters: 03000000i
+    picture: {fileID: 21300000, guid: 84e37c7a6289499a92ac93742e431552, type: 3}
+    flipPicture: 0
+    frames: []
+    confusionGroup: hand
+  - word: Ngiti
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Tanong
+    chapters: 03000000i
+    picture: {fileID: 21300000, guid: 027e29666c1a18f4eb15cb7537017821, type: 3}
+    flipPicture: 0
+    frames:
+    - {fileID: 21300000, guid: fec049936f96d624cb7551d88c59ee34, type: 3}
+    - {fileID: 21300000, guid: f99ae72051ac0774490c34893ea8fbc6, type: 3}
+    - {fileID: 21300000, guid: 027e29666c1a18f4eb15cb7537017821, type: 3}
+    confusionGroup: hand
+  - word: Laro
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Ibahagi
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Salamat
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Pagod
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
+  - word: Uwi
+    chapters: 03000000i
+    picture: {fileID: 0}
+    flipPicture: 0
+    frames: []
+    confusionGroup: 
