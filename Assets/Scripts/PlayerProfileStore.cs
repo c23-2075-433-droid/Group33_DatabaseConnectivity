@@ -359,8 +359,8 @@ public static class PlayerProfileStore
         return MiniGameRecords.Find(Active.miniGames, game, level);
     }
 
-    /// <summary>Unlocks an Almanac entry. Nothing calls this yet: the book on
-    /// the menu is decoration until there is an Almanac behind it.</summary>
+    /// <summary>Notes that a discovered word has been opened in the Almanac
+    /// (AlmanacCatalog.MarkSeen). Touches nothing but almanacEntries.</summary>
     public static void UnlockAlmanacEntry(string key)
     {
         if (string.IsNullOrWhiteSpace(key)) return;

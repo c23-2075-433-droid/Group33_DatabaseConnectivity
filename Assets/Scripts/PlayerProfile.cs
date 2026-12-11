@@ -66,8 +66,9 @@ public class PlayerProfile
     /// MiniGameScore for how an older save with this list empty reads in.</summary>
     public List<MiniGameScore> miniGames = new List<MiniGameScore>();
 
-    /// <summary>Almanac entries unlocked, by key. Same story as miniGames: the
-    /// book on the menu is decoration until there is an Almanac behind it.</summary>
+    /// <summary>Discovered words the child has opened in the Almanac, by their
+    /// plain key. Discovery itself is wordsLearned; a word in that list but
+    /// not in this one is shown as NEW. See AlmanacCatalog.</summary>
     public List<string> almanacEntries = new List<string>();
 
     // ---- leaderboard bookkeeping ----

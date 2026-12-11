@@ -1,0 +1,56 @@
+# SALINLAHI Almanac text. One row per word, TAB-separated:
+# word<TAB>kahulugan (Filipino definition)<TAB>halimbawa (example sentence)<TAB>status
+# word is the plain key the scenes use (Bati, not Báti). status 'needs-validation' = written by the group,
+# not yet checked by the Filipino teacher; change it to 'validated' once she signs it off.
+# Lines starting with # are ignored. See Docs/Almanac.md.
+Bangon	Pag-alis sa pagkakahiga sa kama pagkagising.	Bumangon si Kylo nang maaga.	needs-validation
+Tayo	Pag-angat ng katawan mula sa pagkakaupo o pagkakahiga hanggang makatindig.	Tumayo si Kylo mula sa kama.	needs-validation
+Lakad	Paggalaw mula sa isang lugar patungo sa iba gamit ang mga paa.	Naglalakad si Kylo papunta sa paaralan.	needs-validation
+Kaliwa	Ang panig o direksiyong kabaligtaran ng kanan.	Lumiko si Kylo sa kaliwa.	needs-validation
+Kanan	Ang panig o direksiyong kabaligtaran ng kaliwa.	Lumiko si Kylo sa kanan.	needs-validation
+Bukas	Pag-alis ng takip o harang upang makapasok o makalabas, gaya ng pinto.	Binuksan ni Kylo ang pinto ng banyo.	needs-validation
+Ilaw	Ang nagbibigay-liwanag sa madilim na lugar.	Binuksan ni Kylo ang ilaw sa banyo.	needs-validation
+Tuwalya	Telang pamunas sa basang katawan.	Nagpunas si Kylo gamit ang tuwalya.	needs-validation
+Sabon	Panlinis na bumubula na ginagamit sa paliligo at paghuhugas.	Gumamit si Kylo ng sabon sa paliligo.	needs-validation
+Maligo	Paglilinis ng buong katawan gamit ang tubig at sabon.	Naliligo si Kylo tuwing umaga.	needs-validation
+Sipilyo	Maliit na brush na panlinis ng ngipin.	Nagsipilyo si Kylo ng kaniyang ngipin.	needs-validation
+Suklay	Gamit na pang-ayos ng buhok.	Sinuklay ni Kylo ang kaniyang buhok.	needs-validation
+Damit	Ang isinusuot natin sa katawan, gaya ng uniporme.	Malinis ang damit ni Kylo.	needs-validation
+Medyas	Isinusuot sa paa bago magsapatos.	Nagsuot si Kylo ng medyas.	needs-validation
+Sapatos	Isinusuot sa paa upang maprotektahan ito sa paglalakad.	Itim ang sapatos ni Kylo.	needs-validation
+Bag	Lalagyan ng mga gamit, gaya ng aklat at lapis.	Dala ni Kylo ang kaniyang bag.	needs-validation
+Kunin	Paghawak at pagdadala ng isang bagay papunta sa iyo.	Kunin mo ang iyong bag.	needs-validation
+Upo	Paglapat ng puwit sa upuan o sahig upang magpahinga.	Umupo si Kylo sa silya.	needs-validation
+Pagkain	Anumang kinakain upang lumakas ang katawan.	Masarap ang pagkain sa mesa.	needs-validation
+Kain	Pagsubo, pagnguya, at paglunok ng pagkain.	Kumain si Kylo ng almusal.	needs-validation
+Inom	Paglunok ng tubig o iba pang inumin.	Uminom si Kylo ng gatas.	needs-validation
+Linis	Pag-aalis ng dumi o kalat.	Naglinis si Kylo ng mesa pagkatapos kumain.	needs-validation
+Bati	Magiliw na pagsasabi ng “Magandang umaga” o “Kumusta” sa kapuwa.	Binati ni Kylo si Teacher Rachel.	needs-validation
+Pasok	Pagpunta sa loob ng isang lugar.	Pumasok si Kylo sa silid-aralan.	needs-validation
+Takbo	Mabilis na paggalaw gamit ang mga paa.	Tumakbo si Kylo papunta sa gate.	needs-validation
+Kinig	Pagbibigay-pansin sa tunog o sa taong nagsasalita.	Nakinig si Kylo sa kaniyang guro.	needs-validation
+Kuha	Paghawak at pagdadala ng isang bagay.	Kumuha si Kylo ng lapis.	needs-validation
+Lapis	Gamit na pansulat at pangguhit sa papel.	Matulis ang lapis ni Kylo.	needs-validation
+Aklat	Mga pahinang may nakasulat na pinagsama-sama at binabasa.	Binuksan ni Kylo ang kaniyang aklat.	needs-validation
+Basa	Pag-unawa sa mga salitang nakasulat.	Nagbasa si Kylo ng kuwento.	needs-validation
+Sulat	Paggawa ng mga titik o salita gamit ang lapis o pen.	Sumulat si Kylo ng kaniyang pangalan.	needs-validation
+Sagot	Ang tugon sa isang tanong.	Tama ang sagot ni Kylo.	needs-validation
+Ligpit	Pag-aayos at pagbabalik ng mga gamit sa lalagyan nito.	Iniligpit ni Kylo ang kaniyang mga gamit.	needs-validation
+Tapon	Paglalagay ng basura sa basurahan.	Itinapon ni Kylo ang basura sa basurahan.	needs-validation
+Paalam	Sinasabi kapag aalis o maghihiwalay na.	“Paalam po!” sabi ni Kylo sa kaniyang guro.	needs-validation
+Alis	Paglayo o pag-iwan sa isang lugar.	Umalis si Kylo ng bahay nang maaga.	needs-validation
+Tingin	Paggamit ng mga mata upang makita ang isang bagay.	Tumingin si Kylo sa mga ibon sa parke.	needs-validation
+Tuwa	Ang masayang pakiramdam sa loob mo.	Puno ng tuwa si Kylo sa parke.	needs-validation
+Akyat	Pagpunta paitaas gamit ang mga kamay at paa.	Umakyat si Kylo sa hagdan ng padulasan.	needs-validation
+Dausdos	Pagpapadulas pababa mula sa mataas na lugar.	Dumausdos si Kylo sa padulasan.	needs-validation
+Sakay	Pagsampa sa isang bagay na gumagalaw o umaandar.	Sumakay si Kylo sa duyan.	needs-validation
+Tulak	Pagdiin sa isang bagay upang ito ay gumalaw palayo.	Itinulak ni Kylo ang duyan.	needs-validation
+Talon	Pag-angat ng katawan mula sa lupa gamit ang mga paa.	Tumalon si Kylo nang mataas.	needs-validation
+Kumusta	Pagbating nagtatanong kung ano ang lagay ng isang tao.	“Kumusta ka?” tanong ni Kylo sa bagong kaibigan.	needs-validation
+Ngiti	Pagbuka ng labi na nagpapakitang masaya ka.	Ngumiti si Kylo sa kaniyang kaibigan.	needs-validation
+Tanong	Sinasabi kapag may gusto kang malaman.	May tanong si Kylo sa kaniyang guro.	needs-validation
+Laro	Masayang gawain na kasama ang iba.	Naglaro si Kylo kasama ang mga kaibigan.	needs-validation
+Ibahagi	Pagbibigay ng bahagi ng iyong mayroon sa iba.	Ibinahagi ni Kylo ang kaniyang baon.	needs-validation
+Salamat	Sinasabi upang ipakita ang pasasalamat.	“Salamat po!” sabi ni Kylo.	needs-validation
+Pagod	Pakiramdam ng katawan na kailangan nang magpahinga.	Pagod na si Kylo pagkatapos maglaro.	needs-validation
+Uwi	Pagbalik sa sariling bahay.	Umuwi si Kylo pagkatapos maglaro sa parke.	needs-validation
