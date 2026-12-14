@@ -32,6 +32,8 @@ public class MiniGamesMenuController : MonoBehaviour
     public Text levelsSubtitle;
     [Tooltip("Tinted with the selected game's colour.")]
     public Image levelsHeader;
+    [Tooltip("Optional: the selected game's picture beside its title.")]
+    public Image levelsIcon;
 
     [Header("Locked level message")]
     public GameObject lockedPopup;
@@ -97,6 +99,11 @@ public class MiniGamesMenuController : MonoBehaviour
         if (levelsSubtitle != null)
             levelsSubtitle.text = "Stars: " + MiniGameProgress.TotalStars(id) + " / " + MiniGameRules.MaxStarsPerGame;
         if (levelsHeader != null) levelsHeader.color = def.color;
+        if (levelsIcon != null)
+        {
+            levelsIcon.sprite = def.icon;
+            levelsIcon.enabled = def.icon != null;
+        }
 
         Clear(levelsContainer);
         for (int level = 1; level <= MiniGameRules.LevelsPerGame; level++)

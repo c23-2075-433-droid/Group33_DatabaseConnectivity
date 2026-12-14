@@ -88,20 +88,20 @@ public class MiniGameCatalog : ScriptableObject
         {
             case MiniGameId.HanapinMo:
                 d.title = "Hanapin Mo!";
-                d.description = "Listen to the word, then tap the picture that matches.";
-                d.color = new Color(0.16f, 0.45f, 0.85f);
+                d.description = "Makinig at hanapin ang tamang larawan!";
+                d.color = new Color(0.89f, 0.52f, 0.12f);
                 d.sceneName = "MiniGame_HanapinMo";
                 break;
             case MiniGameId.SabihinMo:
                 d.title = "Sabihin Mo!";
-                d.description = "Look at the picture, press the microphone and say the Filipino word.";
-                d.color = new Color(0.18f, 0.62f, 0.30f);
+                d.description = "Tingnan ang larawan at sabihin ang tamang salita!";
+                d.color = new Color(0.36f, 0.58f, 0.18f);
                 d.sceneName = "MiniGame_SabihinMo";
                 break;
             default:
                 d.title = "Hanap-Pares";
-                d.description = "Turn over two cards at a time. Match each word with its picture.";
-                d.color = new Color(0.52f, 0.30f, 0.78f);
+                d.description = "Hanapin ang magkaparehong salita at larawan!";
+                d.color = new Color(0.74f, 0.33f, 0.20f);
                 d.sceneName = "MiniGame_HanapPares";
                 break;
         }
