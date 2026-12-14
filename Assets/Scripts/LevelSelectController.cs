@@ -107,8 +107,16 @@ public class LevelSelectController : MonoBehaviour
     public Sprite starOnSprite;
     public Sprite starOffSprite;
 
+    [Header("Entrance")]
+    [Tooltip("Seconds between one tile popping in and the next.")]
+    public float popStagger = 0.08f;
+    [Tooltip("Seconds each tile takes to grow to full size.")]
+    public float popDuration = 0.32f;
+
     void Start()
     {
+        AddEntrancePops();
+
         if (backButton != null) backButton.onClick.AddListener(OnBackPressed);
         if (menuButton != null) menuButton.onClick.AddListener(GoToMainMenu);
 
@@ -157,7 +165,112 @@ public class LevelSelectController : MonoBehaviour
             }
         }
 
+        // After the loops above, which decide what is locked.
+        AddButtonMotions();
         ShowPicker();
+    }
+
+    /// <summary>
+    /// Makes the tiles pop in one after another each time a place's page is
+    /// shown, and the place boards each time the picker is. UIPopIn replays on
+    /// every OnEnable, so switching gridRoot or pickerRoot back on is enough
+    /// to play it again - nothing here has to remember to trigger it.
+    ///
+    /// Added at runtime rather than by BuildLevelSelectScene so the saved
+    /// scene stays as it is. Only localScale moves: positions, sizes and
+    /// sprites are untouched, the buttons stay pressable throughout, and
+    /// UIPopIn puts the scale back to 1 when it ends or is switched off.
+    /// </summary>
+    private void AddEntrancePops()
+    {
+        // A tile's stars are its siblings, not its children, so each is given
+        // the tile's turn plus a beat - they land just after the tile does.
+        var turnInPage = new System.Collections.Generic.Dictionary<Transform, int>();
+        foreach (StepNode node in nodes ?? new StepNode[0])
+        {
+            if (node == null || node.button == null) continue;
+
+            Transform page = node.button.transform.parent;
+            turnInPage.TryGetValue(page, out int turn);
+            turnInPage[page] = turn + 1;
+
+            float delay = turn * popStagger;
+            AddPop(node.button.gameObject, delay, 0f);
+
+            if (node.stars == null) continue;
+            for (int i = 0; i < node.stars.Length; i++)
+                if (node.stars[i] != null)
+                    AddPop(node.stars[i].gameObject, delay + 0.12f + i * 0.04f, 0f);
+        }
+
+        // The first time, the scene is still fading in from black, so the
+        // boards wait until it is half up rather than pop unseen behind it.
+        SceneFader fader = Object.FindAnyObjectByType<SceneFader>();
+        SetBoardPops(fader != null ? fader.fadeInDuration * 0.5f : 0f);
+    }
+
+    /// <summary>
+    /// Press squash on every tile and board, a wobble on the locked ones, and
+    /// a slow pulse on the scene the player is up to - plus the board of the
+    /// place it is in, so the picker points the same way.
+    ///
+    /// "Up to" is the step LevelProgress has opened furthest. Once the whole
+    /// journey is done that is one past the last step, matches no tile, and
+    /// nothing pulses - there is no next one to point at.
+    /// </summary>
+    private void AddButtonMotions()
+    {
+        int next = LevelProgress.HighestUnlockedStep;
+        Transform nextPage = null;
+
+        foreach (StepNode node in nodes ?? new StepNode[0])
+        {
+            if (node == null || node.button == null) continue;
+
+            bool isNext = node.stepIndex == next && node.button.interactable;
+            AddMotion(node.button.gameObject).pulse = isNext;
+            if (isNext) nextPage = node.button.transform.parent;
+        }
+
+        if (places == null) return;
+        foreach (Place place in places)
+        {
+            if (place == null || place.boardButton == null) continue;
+            bool holdsNext = nextPage != null && place.tilesRoot != null &&
+                             place.tilesRoot.transform == nextPage;
+            AddMotion(place.boardButton.gameObject).pulse = holdsNext;
+        }
+    }
+
+    private static LevelButtonMotion AddMotion(GameObject target)
+    {
+        LevelButtonMotion motion = target.GetComponent<LevelButtonMotion>();
+        return motion != null ? motion : target.AddComponent<LevelButtonMotion>();
+    }
+
+    /// <summary>Staggers the place boards, after <paramref name="lead"/> seconds.</summary>
+    private void SetBoardPops(float lead)
+    {
+        if (places == null) return;
+        for (int i = 0; i < places.Length; i++)
+        {
+            if (places[i] != null && places[i].boardButton != null)
+                AddPop(places[i].boardButton.gameObject, lead + i * popStagger * 1.5f, 0f);
+        }
+    }
+
+    private void AddPop(GameObject target, float delay, float startScale)
+    {
+        UIPopIn pop = target.GetComponent<UIPopIn>();
+        if (pop == null) pop = target.AddComponent<UIPopIn>();
+        pop.delay = delay;
+        pop.staggerPerSibling = 0f;
+        pop.duration = popDuration;
+        pop.startScale = startScale;
+
+        // Already on screen (the picker, on the first frame): play now rather
+        // than wait for the next time it is switched on.
+        if (target.activeInHierarchy) { pop.enabled = false; pop.enabled = true; }
     }
 
     /// <summary>
@@ -222,6 +335,9 @@ public class LevelSelectController : MonoBehaviour
 
         if (pickerRoot != null) pickerRoot.SetActive(false);
         if (gridRoot != null) gridRoot.SetActive(true);
+
+        // Coming back to the picker from here involves no fade.
+        SetBoardPops(0f);
     }
 
     /// <summary>
