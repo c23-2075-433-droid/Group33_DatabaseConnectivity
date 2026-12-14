@@ -16,6 +16,15 @@ public class UIPopIn : MonoBehaviour
     public float duration = 0.28f;
     [Range(0f, 1f)] public float startScale = 0.6f;
 
+    /// <summary>
+    /// The scale this pop has reached, for a component that also sizes the
+    /// object (LevelButtonMotion) and multiplies its own effect on top rather
+    /// than overwrite this one. 1 when nothing is playing.
+    /// </summary>
+    public float CurrentScale { get; private set; } = 1f;
+    /// <summary>True from the moment it is switched on until it has settled.</summary>
+    public bool Playing { get; private set; }
+
     void OnEnable()
     {
         StopAllCoroutines();
@@ -25,12 +34,21 @@ public class UIPopIn : MonoBehaviour
     void OnDisable()
     {
         transform.localScale = Vector3.one;
+        CurrentScale = 1f;
+        Playing = false;
+    }
+
+    private void SetScale(float s)
+    {
+        CurrentScale = s;
+        transform.localScale = Vector3.one * s;
     }
 
     private IEnumerator Play()
     {
         Transform t = transform;
-        t.localScale = Vector3.one * startScale;
+        Playing = true;
+        SetScale(startScale);
         float wait = delay + staggerPerSibling * t.GetSiblingIndex();
         for (float e = 0; e < wait; e += Time.unscaledDeltaTime) yield return null;
 
@@ -40,9 +58,10 @@ public class UIPopIn : MonoBehaviour
             // ease-out-back: a small overshoot, like a sticker pressed on
             float c = 1.7f;
             float eased = 1f + (c + 1f) * Mathf.Pow(k - 1f, 3) + c * Mathf.Pow(k - 1f, 2);
-            t.localScale = Vector3.one * Mathf.LerpUnclamped(startScale, 1f, eased);
+            SetScale(Mathf.LerpUnclamped(startScale, 1f, eased));
             yield return null;
         }
-        t.localScale = Vector3.one;
+        SetScale(1f);
+        Playing = false;
     }
 }
