@@ -1602,6 +1602,10 @@ MonoBehaviour:
     text: Press the blue button to hear the word again.
     gloss: 
     clip: {fileID: 8300000, guid: cdc7f3d8efc1410a91ff4ad5eddb3bda, type: 3}
+  - id: rachel_hint_moveon
+    text: Ayos lang! That one is tricky. Let's keep going.
+    gloss: It's okay. Let's keep going.
+    clip: {fileID: 8300000, guid: 634be115ac29494c8f431a0dd5f27a11, type: 3}
   - id: rachel_nudge_idle
     text: Kaya mo 'yan! Go on, you can do it.
     gloss: You can do it!

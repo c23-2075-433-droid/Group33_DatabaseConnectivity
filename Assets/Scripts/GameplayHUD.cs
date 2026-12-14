@@ -158,6 +158,7 @@ public class GameplayHUD : MonoBehaviour, ICaptionPresenter
     {
         controller.OnObjectiveShown += HandleObjectiveShown;
         controller.OnObjectiveCompleted += HandleObjectiveCompleted;
+        controller.OnObjectiveSkipped += HandleObjectiveSkipped;
         controller.onAllObjectivesComplete.AddListener(HandleSceneComplete);
 
         if (voice != null)
@@ -178,6 +179,7 @@ public class GameplayHUD : MonoBehaviour, ICaptionPresenter
         {
             controller.OnObjectiveShown -= HandleObjectiveShown;
             controller.OnObjectiveCompleted -= HandleObjectiveCompleted;
+            controller.OnObjectiveSkipped -= HandleObjectiveSkipped;
             controller.onAllObjectivesComplete.RemoveListener(HandleSceneComplete);
         }
         if (voice != null)
@@ -275,6 +277,14 @@ public class GameplayHUD : MonoBehaviour, ICaptionPresenter
     {
         shownObjective = null;
         status.NoteCorrect();
+        HideWord();
+    }
+
+    // The word was left behind after too many misses: take it off screen like
+    // an answered word, but it does not count as correct.
+    private void HandleObjectiveSkipped(string word)
+    {
+        shownObjective = null;
         HideWord();
     }
 

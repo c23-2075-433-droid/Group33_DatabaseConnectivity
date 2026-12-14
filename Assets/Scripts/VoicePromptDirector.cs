@@ -30,6 +30,13 @@ public class VoicePromptDirector : MonoBehaviour
     [Tooltip("Misses on the same word before Rachel points at the replay button.")]
     public int missesBeforeReplayHint = 4;
 
+    [Tooltip("Misses on the same word before Rachel says it one last time and the story moves on " +
+             "without it. Kylo still does the word's action, but it is not counted as said: no " +
+             "\"Tama!\", not marked practised, and every miss still counts against accuracy. " +
+             "Exists because the recognizer can keep rejecting a child who says the word right. " +
+             "0 turns it off (unlimited tries, the old behaviour).")]
+    public int missesBeforeMoveOn = 5;
+
     [Header("Silence")]
     [Tooltip("Seconds of silence before Rachel encourages the player. Reset by any speech, right or wrong.")]
     public float idleNudgeSeconds = 10f;
@@ -54,6 +61,12 @@ public class VoicePromptDirector : MonoBehaviour
              "means in English, then what to say - instead of the bare \"Sabihin mo: LAKAD\" " +
              "frame. Turn this off to hear the original drill-style prompting.")]
     public bool tellTheStory = true;
+
+    [Tooltip("For a word already taught earlier in this sitting, skip its story line and go " +
+             "straight to the one-line reminder and the instruction - less waiting before the " +
+             "child gets to speak. Story lines the instruction depends on are still played: " +
+             "see NarratorScript.StoryNeededOnReview. New words always get the full teaching.")]
+    public bool skipStoryOnReviewWords = true;
 
     [Tooltip("After a correct answer, play the scene's praise line (rachel_lX_sY_<word>_done) " +
              "after \"Tama!\". Off skips only that line: \"Tama!\", the word's action, the " +
@@ -194,8 +207,16 @@ public class VoicePromptDirector : MonoBehaviour
 
         if (tellTheStory)
         {
-            narrator.SpeakLine(NarratorScript.StoryId(scene, objective.word));
-            narrator.SpeakLine(VocabularyMemory.HasBeenTaught(objective.word)
+            bool review = VocabularyMemory.HasBeenTaught(objective.word);
+            string story = NarratorScript.StoryId(scene, objective.word);
+
+            // A review word skips the scene-setting: the child knows the word,
+            // and the intro or the last praise line has already said where
+            // Kylo is. Kept where the instruction needs it (see the list).
+            if (!review || !skipStoryOnReviewWords || NarratorScript.StoryNeededOnReview.Contains(story))
+                narrator.SpeakLine(story);
+
+            narrator.SpeakLine(review
                 ? NarratorScript.RecallId(objective.word)
                 : NarratorScript.TeachId(objective.word));
 
@@ -256,6 +277,19 @@ public class VoicePromptDirector : MonoBehaviour
 
         missCount++;
         notHeardCount = 0;
+
+        // Checked before anything else, the wrong-stress case included: past
+        // this many misses another try is more likely to discourage than to
+        // teach. Rachel models the word one last time and the story goes on.
+        if (missesBeforeMoveOn > 0 && missCount >= missesBeforeMoveOn)
+        {
+            string word = currentObjective.word;
+            currentObjective = null;
+            narrator.SpeakHint(word);
+            narrator.SpeakLine(NarratorScript.MoveOn);
+            controller.MoveOnWithoutAnswer();
+            return;
+        }
 
         // The right letters with the stress on the wrong syllable: the child
         // said the OTHER word (táyo, "we", for tayô, "stand up"). "Malapit
