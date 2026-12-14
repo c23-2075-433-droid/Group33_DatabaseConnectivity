@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -118,6 +120,11 @@ public class LevelSelectController : MonoBehaviour
              "popping, so they arrive as it settles rather than all at once.")]
     [Range(0f, 1f)] public float popsAfterBanner = 0.6f;
 
+    [Tooltip("Seconds each tile or board takes to shrink away when its screen is left.")]
+    public float exitDuration = 0.2f;
+    [Tooltip("Seconds between one shrinking away and the next, last one first.")]
+    public float exitStagger = 0.04f;
+
     [Tooltip("YOUR ADVENTURE AWAITS. Found by name under the picker when empty.")]
     public RectTransform pickerTitle;
 
@@ -168,7 +175,7 @@ public class LevelSelectController : MonoBehaviour
                 if (open)
                 {
                     int index = i;
-                    place.boardButton.onClick.AddListener(() => OpenPlace(index));
+                    place.boardButton.onClick.AddListener(() => LeaveThen(() => OpenPlace(index)));
                 }
             }
         }
@@ -394,7 +401,7 @@ public class LevelSelectController : MonoBehaviour
     {
         if (gridRoot != null && gridRoot.activeSelf)
         {
-            ShowPicker();
+            LeaveThen(ShowPicker);
             return;
         }
         GoToMainMenu();
@@ -404,10 +411,85 @@ public class LevelSelectController : MonoBehaviour
 
     private void Go(string sceneName)
     {
-        if (string.IsNullOrEmpty(sceneName)) return;
+        if (string.IsNullOrEmpty(sceneName) || leaving) return;
+
+        // Out of the scene the fade is the wait: the tiles shrink away under
+        // it rather than before it, so starting a level is no slower. And no
+        // way back - this screen is not coming back.
+        leaving = true;
+        ShrinkAway();
 
         SceneFader fader = Object.FindAnyObjectByType<SceneFader>();
         if (fader != null) fader.FadeOutAndLoad(sceneName);
         else SceneManager.LoadScene(sceneName);
+    }
+
+    // ---------- leaving a screen ----------
+
+    /// <summary>True while a screen is shrinking away; presses wait it out.</summary>
+    private bool leaving;
+
+    /// <summary>
+    /// Shrinks the screen on show away, then does <paramref name="then"/> -
+    /// which switches to the next screen, and that one pops in as usual.
+    /// Presses in between are ignored: a second tap on Back would otherwise
+    /// skip the picker and land on the main menu.
+    /// </summary>
+    private void LeaveThen(System.Action then)
+    {
+        if (leaving) return;
+        leaving = true;
+        StartCoroutine(AfterShrink(ShrinkAway(), then));
+    }
+
+    private IEnumerator AfterShrink(float seconds, System.Action then)
+    {
+        for (float e = 0f; e < seconds; e += Mathf.Min(Time.unscaledDeltaTime, 1f / 20f))
+            yield return null;
+        leaving = false;
+        then();
+    }
+
+    /// <summary>
+    /// Shrinks away whichever screen is showing, the reverse of its entrance:
+    /// last tile first, each with its stars, or the boards right to left.
+    /// Returns how long it takes. The banner stays up; the next screen drops
+    /// its own over it.
+    /// </summary>
+    private float ShrinkAway()
+    {
+        var order = new List<List<GameObject>>();
+
+        if (gridRoot != null && gridRoot.activeSelf)
+        {
+            foreach (StepNode node in nodes ?? new StepNode[0])
+            {
+                if (node == null || node.button == null || !node.button.gameObject.activeInHierarchy)
+                    continue;
+                var group = new List<GameObject> { node.button.gameObject };
+                if (node.stars != null)
+                    foreach (Image star in node.stars)
+                        if (star != null) group.Add(star.gameObject);
+                order.Add(group);
+            }
+        }
+        else if (places != null)
+        {
+            foreach (Place place in places)
+                if (place != null && place.boardButton != null && place.boardButton.gameObject.activeInHierarchy)
+                    order.Add(new List<GameObject> { place.boardButton.gameObject });
+        }
+
+        float longest = 0f;
+        for (int turn = 0; turn < order.Count; turn++)
+        {
+            float wait = (order.Count - 1 - turn) * exitStagger;
+            foreach (GameObject item in order[turn])
+            {
+                UIPopIn pop = item.GetComponent<UIPopIn>();
+                if (pop != null) longest = Mathf.Max(longest, pop.PlayOut(wait, exitDuration));
+            }
+        }
+        return longest;
     }
 }

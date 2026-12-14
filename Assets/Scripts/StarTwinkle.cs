@@ -59,6 +59,14 @@ public class StarTwinkle : MonoBehaviour
         Transform t = transform;
         for (float e = 0f; e < duration; e += Step())
         {
+            // The screen is leaving and the star shrinking away: that owns
+            // the scale now, so stop here without writing it back to 1.
+            if (pop != null && pop.Playing)
+            {
+                t.localRotation = Quaternion.identity;
+                yield break;
+            }
+
             float k = e / duration;
 
             // Up and back down once, quick at the start like a glint.
