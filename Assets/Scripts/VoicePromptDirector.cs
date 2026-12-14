@@ -55,6 +55,13 @@ public class VoicePromptDirector : MonoBehaviour
              "frame. Turn this off to hear the original drill-style prompting.")]
     public bool tellTheStory = true;
 
+    [Tooltip("After a correct answer, play the scene's praise line (rachel_lX_sY_<word>_done) " +
+             "after \"Tama!\". Off skips only that line: \"Tama!\", the word's action, the " +
+             "score and the next word are unchanged. Set from PraiseLineSetting when the " +
+             "director is created, because the director is made fresh in every scene; " +
+             "change it for good with Tools > SALINLAHI > Say Praise Line.")]
+    public bool sayPraiseLine = true;
+
     [Tooltip("Say \"Nakikinig ako\" before the first word of a scene only. After that the pulsing mic says it without words.")]
     public bool cueListeningOnFirstWord = false;
 
@@ -104,6 +111,11 @@ public class VoicePromptDirector : MonoBehaviour
             : FindAnyObjectByType<VoiceCommand>();
 
         narrator = VoiceNarrator.Instance;
+
+        // VoicePromptBootstrap creates this component fresh in every scene, so
+        // an Inspector change would be lost at the next one. The saved setting
+        // is what carries the choice across scenes and sessions.
+        sayPraiseLine = PraiseLineSetting.Enabled;
 
         controller.OnObjectiveShown += HandleObjectiveShown;
         controller.OnObjectiveCompleted += HandleObjectiveCompleted;
@@ -227,7 +239,10 @@ public class VoicePromptDirector : MonoBehaviour
         // finally awake." Queued here rather than anywhere later because the
         // controller raises this BEFORE it moves on, so the praise is always
         // ahead of the next word's story line.
-        if (tellTheStory)
+        // Optional so play with and without it can be compared. Skipping it
+        // changes nothing else: the score is counted by RunScoreCounter, and
+        // the word's action was already started by its onCorrect event.
+        if (tellTheStory && sayPraiseLine)
             narrator.SpeakLine(NarratorScript.DoneId(SceneManager.GetActiveScene().name, word));
     }
 
@@ -412,5 +427,32 @@ public static class VoicePromptBootstrap
 
         GameObject go = new GameObject("VoicePromptDirector");
         go.AddComponent<VoicePromptDirector>();
+    }
+}
+
+/// <summary>
+/// Whether Rachel says the praise line after a correct answer, saved on the
+/// device so the choice survives scene changes and restarts. On by default.
+///
+/// It lives here rather than only on VoicePromptDirector because the director
+/// is created fresh in every scene by VoicePromptBootstrap, so a value set on
+/// one director in the Inspector is gone by the next scene. Stored the same
+/// way as VolumeSettings.
+///
+/// Exists to compare play with and without the extra praise during testing.
+/// In the Editor: Tools > SALINLAHI > Say Praise Line.
+/// </summary>
+public static class PraiseLineSetting
+{
+    private const string Key = "SALINLAHI_SayPraiseLine";
+
+    public static bool Enabled
+    {
+        get { return PlayerPrefs.GetInt(Key, 1) != 0; }
+        set
+        {
+            PlayerPrefs.SetInt(Key, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
     }
 }

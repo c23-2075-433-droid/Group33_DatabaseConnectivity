@@ -598,8 +598,32 @@ MonoBehaviour:
     text: Good! Kylo is out in the school yard.
     gloss: 
     clip: {fileID: 8300000, guid: e3c57839a99ff4a2ab9a14de8977d8a8, type: 3}
+  - id: rachel_l2_s4_ligpit_story
+    text: Kylo's notebook, book and pencil are still out on his desk from the lesson.
+    gloss: 
+    clip: {fileID: 8300000, guid: 0fec8ff8b88c49d5a6a016ffb37bca8c, type: 3}
+  - id: rachel_l2_s4_ligpit_ask
+    text: "Help him pack them all away \u2014 say {word}!"
+    gloss: 
+    clip: {fileID: 8300000, guid: ec108e74db9146908a95ad2dee077591, type: 3}
+  - id: rachel_l2_s4_ligpit_done
+    text: All packed! Kylo's desk is clear for recess.
+    gloss: 
+    clip: {fileID: 8300000, guid: 48d06c813e154b088293fd15f33a3783, type: 3}
+  - id: rachel_l2_s4_kuha_story
+    text: Kylo's desk is clear now, and it is time to take out his snack.
+    gloss: 
+    clip: {fileID: 8300000, guid: 14be07f1f6b4483da44831c0cb78028d, type: 3}
+  - id: rachel_l2_s4_kuha_ask
+    text: "Reach in and get it for him \u2014 say {word}!"
+    gloss: 
+    clip: {fileID: 8300000, guid: 0571ab34ac2e4c0cbcb1c4ec20d313e0, type: 3}
+  - id: rachel_l2_s4_kuha_done
+    text: Got it! Kylo's lunchbox is on his desk.
+    gloss: 
+    clip: {fileID: 8300000, guid: ecc96c62098d4840b8a54a3d76bd0b67, type: 3}
   - id: rachel_l2_s4_kain_story
-    text: Nanay packed Kylo a snack, and it is still sitting in his bag.
+    text: Nanay packed this snack for him, and Kylo is very hungry.
     gloss: 
     clip: {fileID: 8300000, guid: 9bffe07bc80c148448128ac2c33f6c4c, type: 3}
   - id: rachel_l2_s4_kain_ask
@@ -607,9 +631,33 @@ MonoBehaviour:
     gloss: 
     clip: {fileID: 8300000, guid: 5219ee520d52444fbb0cc31f993e6f00, type: 3}
   - id: rachel_l2_s4_kain_done
-    text: Yummy! Kylo has finished his snack.
+    text: Yummy! Kylo is enjoying his snack.
     gloss: 
     clip: {fileID: 8300000, guid: 3fe6b08b19e4a436e9d61295cf0642b6, type: 3}
+  - id: rachel_l2_s4_inom_story
+    text: All that eating has made Kylo thirsty. His water bottle is right there.
+    gloss: 
+    clip: {fileID: 8300000, guid: 4275fbeb295a41f8af4b0871646280c7, type: 3}
+  - id: rachel_l2_s4_inom_ask
+    text: "Help him take a drink \u2014 say {word}!"
+    gloss: 
+    clip: {fileID: 8300000, guid: 69c695d434e54605a0d392bee3300dd8, type: 3}
+  - id: rachel_l2_s4_inom_done
+    text: Ahh, much better! Kylo had a drink of water.
+    gloss: 
+    clip: {fileID: 8300000, guid: 1eebde703d3141efa8c82137a123d438, type: 3}
+  - id: rachel_l2_s4_tapon_story
+    text: The snack is all gone. Only the empty wrapper is left on Kylo's desk.
+    gloss: 
+    clip: {fileID: 8300000, guid: 60c53d712ba64bc08e82ac3ddc3a1bc0, type: 3}
+  - id: rachel_l2_s4_tapon_ask
+    text: "Into the bin it goes \u2014 say {word}!"
+    gloss: 
+    clip: {fileID: 0}
+  - id: rachel_l2_s4_tapon_done
+    text: Nice throw! The wrapper landed right in the bin.
+    gloss: 
+    clip: {fileID: 8300000, guid: ac9a54570ddc4dcca3ca61c44b781266, type: 3}
   - id: rachel_l2_s4_laro_story
     text: Kylo's classmates are chasing each other across the yard.
     gloss: 
@@ -1402,6 +1450,14 @@ MonoBehaviour:
     text: Remember, 'Ligpit' means to tidy up.
     gloss: Tidy up
     clip: {fileID: 8300000, guid: b60f9c2c889444e68d4deb4607c830fc, type: 3}
+  - id: rachel_word_tapon_teach
+    text: In Filipino, 'Tapon' means to throw something away.
+    gloss: Throw away
+    clip: {fileID: 0}
+  - id: rachel_word_tapon_recall
+    text: Remember, 'Tapon' means to throw away.
+    gloss: Throw away
+    clip: {fileID: 0}
   - id: rachel_word_alis_teach
     text: In Filipino, 'Alis' means to leave, or to go away from a place.
     gloss: Leave / go
