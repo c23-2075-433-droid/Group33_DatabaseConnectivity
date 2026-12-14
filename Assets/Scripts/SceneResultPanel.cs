@@ -98,12 +98,26 @@ public class SceneResultPanel : MonoBehaviour
 
     public string levelSelectSceneName = "LevelSelect";
 
-    [Header("Rating")]
-    [Tooltip("Share of attempts that must be correct for the 2nd star, then " +
-             "the 3rd, 4th and 5th. Finishing the scene at all earns the " +
-             "first, which is the floor: the child did get to the end, so it " +
-             "is never worth none.")]
-    public float[] starAccuracy = { 0.5f, 0.7f, 0.85f, 0.95f };
+    /// <summary>
+    /// Share of attempts that must be correct for the 2nd star, then the 3rd,
+    /// 4th and 5th. Finishing the scene at all earns the first, which is the
+    /// floor: the child did get to the end, so it is never worth none.
+    ///
+    /// Set here, in code, rather than on each panel. It used to be a
+    /// serialized field, which saved a copy into every one of the 15 scenes,
+    /// so changing it meant editing or rebuilding all of them. (The old
+    /// "starAccuracy" entries still in the scene files are ignored, and
+    /// Unity drops them the next time a scene is saved.)
+    ///
+    /// Gentle on purpose (was 0.5 / 0.7 / 0.85 / 0.95). Children's speech is
+    /// recognised far less reliably than adults', so a child who says the
+    /// word right can still be marked wrong, and after missesBeforeMoveOn a
+    /// skipped word adds five misses. In a 5-word scene: every word first
+    /// time is 5 stars, one or two misses 4, a miss on every word 2, and one
+    /// word given up on after 5 misses 2 (it was 1). Re-check against the
+    /// pilot's attempt log.
+    /// </summary>
+    public static readonly float[] StarAccuracy = { 0.40f, 0.55f, 0.70f, 0.85f };
 
     [Header("Level endings")]
     [Tooltip("Tick in a scene that ends a level. The panel then shows nothing " +
@@ -317,9 +331,8 @@ public class SceneResultPanel : MonoBehaviour
         float accuracy = correct / (float)attempts;
 
         int earned = 1;
-        if (starAccuracy != null)
-            foreach (float needed in starAccuracy)
-                if (accuracy >= needed) earned++;
+        foreach (float needed in StarAccuracy)
+            if (accuracy >= needed) earned++;
         return Mathf.Clamp(earned, 1, LevelProgress.MaxStars);
     }
 
