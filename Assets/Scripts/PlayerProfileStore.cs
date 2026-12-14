@@ -75,6 +75,25 @@ public static class PlayerProfileStore
     private static Book book;
 
     private static string Path => System.IO.Path.Combine(Application.persistentDataPath, FileName);
+    private static string BackupPath => Path + ".bak";
+
+    /// <summary>The book in a file, or null if it is missing, empty or not valid JSON.</summary>
+    private static Book TryRead(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return null;
+            string json = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            Book read = JsonUtility.FromJson<Book>(json);
+            return read != null && read.players != null ? read : null;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("PlayerProfileStore: could not read " + path + " - " + e.Message);
+            return null;
+        }
+    }
 
     // ---------- reading ----------
 
@@ -306,26 +325,43 @@ public static class PlayerProfileStore
     {
         PlayerProfile profile = Active;
         if (points > 0) profile.totalPoints += points;
-        if (wordsPractised != null)
-        {
-            foreach (string word in wordsPractised)
-            {
-                if (string.IsNullOrWhiteSpace(word)) continue;
-                string trimmed = word.Trim();
-                bool seen = false;
-                foreach (string known in profile.wordsLearned)
-                {
-                    if (string.Equals(known, trimmed, StringComparison.OrdinalIgnoreCase))
-                    {
-                        seen = true;
-                        break;
-                    }
-                }
-                if (!seen) profile.wordsLearned.Add(trimmed);
-            }
-        }
+        AddWords(profile, wordsPractised);
         profile.lastPlayedAt = Now();
         Save();
+    }
+
+    /// <summary>
+    /// Adds words to the learning record without touching points. Called when
+    /// a single scene is finished (RunScoreCounter), so the Almanac and the
+    /// mini games see a word as soon as the Words Learned board has told the
+    /// child they learned it. Saves only if something was actually new.
+    /// </summary>
+    public static void RecordWordsLearned(IEnumerable<string> words)
+    {
+        PlayerProfile profile = Active;
+        if (AddWords(profile, words) > 0) Save();
+    }
+
+    private static int AddWords(PlayerProfile profile, IEnumerable<string> words)
+    {
+        if (words == null) return 0;
+        int added = 0;
+        foreach (string word in words)
+        {
+            if (string.IsNullOrWhiteSpace(word)) continue;
+            string trimmed = word.Trim();
+            bool seen = false;
+            foreach (string known in profile.wordsLearned)
+            {
+                if (string.Equals(known, trimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    seen = true;
+                    break;
+                }
+            }
+            if (!seen) { profile.wordsLearned.Add(trimmed); added++; }
+        }
+        return added;
     }
 
     /// <summary>
@@ -379,7 +415,33 @@ public static class PlayerProfileStore
         if (book == null) return;
         try
         {
-            File.WriteAllText(Path, JsonUtility.ToJson(book, true));
+            // Written whole to a side file first and then swapped in, keeping
+            // the previous save as players.json.bak. A plain WriteAllText that
+            // is cut off half way - the tablet's battery dying, or the app
+            // being swiped away on the results screen - leaves a half-written
+            // file, and a half-written file used to be read as "no save" and
+            // then overwritten: every child's progress on that tablet gone.
+            string tmp = Path + ".tmp";
+            File.WriteAllText(tmp, JsonUtility.ToJson(book, true));
+            if (File.Exists(Path))
+            {
+                try
+                {
+                    File.Replace(tmp, Path, BackupPath);
+                }
+                catch (Exception)
+                {
+                    // Not every file system supports Replace; copying is not
+                    // atomic, but the backup is taken before the save is touched.
+                    File.Copy(Path, BackupPath, true);
+                    File.Copy(tmp, Path, true);
+                    File.Delete(tmp);
+                }
+            }
+            else
+            {
+                File.Move(tmp, Path);
+            }
         }
         catch (Exception e)
         {
@@ -394,22 +456,21 @@ public static class PlayerProfileStore
         if (book != null) return;
 
         book = new Book();
-        try
+        Book read = TryRead(Path);
+        if (read == null && (File.Exists(Path) || File.Exists(BackupPath)))
         {
-            if (File.Exists(Path))
-            {
-                Book read = JsonUtility.FromJson<Book>(File.ReadAllText(Path));
-                if (read != null && read.players != null) book = read;
-            }
+            // The save is missing or unreadable. Keep the broken copy for
+            // whoever wants to look at it, and fall back to the last good save
+            // rather than starting every child on this tablet from nothing.
+            try { if (File.Exists(Path)) File.Copy(Path, Path + ".corrupt", true); }
+            catch (Exception) { }
+            read = TryRead(BackupPath);
+            if (read != null)
+                Debug.LogWarning("PlayerProfileStore: " + Path + " could not be read; restored the previous save.");
+            else
+                Debug.LogWarning("PlayerProfileStore: no readable save found, starting fresh.");
         }
-        catch (Exception e)
-        {
-            // A corrupt file is treated as no file. Overwriting it loses a
-            // save, but refusing to start loses the game.
-            Debug.LogWarning("PlayerProfileStore: could not read " + Path +
-                              ", starting fresh - " + e.Message);
-            book = new Book();
-        }
+        if (read != null) book = read;
 
         Repair();
         MigrateStepNumbering();
@@ -489,6 +550,9 @@ public static class PlayerProfileStore
             }
             p.nickname = Clean(p.nickname);
             if (p.completedScenes == null) p.completedScenes = new List<string>();
+            // Only journey scenes can be completed. Older builds recorded any
+            // scene that was faded out of, "LevelSelect" included - see SceneFader.
+            p.completedScenes.RemoveAll(scene => JourneyMap.IndexOfScene(scene) < 0);
             if (p.sceneStars == null) p.sceneStars = new List<SceneStars>();
             if (p.wordsLearned == null) p.wordsLearned = new List<string>();
             if (p.miniGames == null) p.miniGames = new List<MiniGameScore>();

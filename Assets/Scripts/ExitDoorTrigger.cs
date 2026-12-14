@@ -100,10 +100,11 @@ public class ExitDoorTrigger : MonoBehaviour
         SceneFader fader = Object.FindAnyObjectByType<SceneFader>();
         if (fader != null)
         {
-            fader.FadeOutAndLoad(nextSceneName);
+            fader.FadeOutAndLoadFinished(nextSceneName);
             return;
         }
 
+        LevelProgress.MarkSceneComplete(SceneManager.GetActiveScene().name);
         SceneManager.LoadScene(nextSceneName);
     }
 

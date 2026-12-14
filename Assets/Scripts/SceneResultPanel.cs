@@ -275,6 +275,11 @@ public class SceneResultPanel : MonoBehaviour
         // rather than this scene's, and the rating is saved against the scene
         // the child is standing in either way - that is the tile it appears on.
         LevelProgress.RecordStars(SceneManager.GetActiveScene().name, earned);
+        // Finished means finished the moment the board is up, not when a button
+        // on it is pressed: a tablet closed on this screen must still open the
+        // next scene. (This used to happen only inside SceneFader on the way
+        // out, which also caught the Back button - see SceneFader.)
+        LevelProgress.MarkSceneComplete(SceneManager.GetActiveScene().name);
 
         ShowStars(earned);
         WireButtons();
@@ -404,7 +409,7 @@ public class SceneResultPanel : MonoBehaviour
         // including Replay and Home. The child did finish the scene; which
         // button they pressed afterwards should not decide that.
         SceneFader fader = Object.FindAnyObjectByType<SceneFader>();
-        if (fader != null) fader.FadeOutAndLoad(sceneName);
+        if (fader != null) fader.FadeOutAndLoadFinished(sceneName);
         else SceneManager.LoadScene(sceneName);
     }
 }

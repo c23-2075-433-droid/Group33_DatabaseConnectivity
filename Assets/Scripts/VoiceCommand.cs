@@ -244,6 +244,7 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
         ResetLatency();
         ResetLevels();
         if (stressCapture != null) stressCapture.Stop();
+        normalRoundStartedAt = -1f;
         bridgeRound = true;
         bridgeRoundStarted = Time.realtimeSinceStartup;
         Debug.Log("VoiceCommand: audio bridge listening for " + currentTargetWord + " (" +
@@ -434,6 +435,7 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
         isSuspended = true;
 
         CancelInvoke(nameof(StartListening));   // drop any queued restart
+        normalRoundStartedAt = -1f;
         SetListening(false);
         if (stressCapture != null) stressCapture.Stop();
         StopBridgeRound();
@@ -627,6 +629,20 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
             CancelInvoke(nameof(StartListening));
             Invoke(nameof(StartListening), 0.2f);
         }
+        else if (!bridgeRound && normalRoundStartedAt >= 0f &&
+                 Time.realtimeSinceStartup - normalRoundStartedAt > NormalRoundTimeout)
+        {
+            // Android's recognizer ends a round on its own within seconds, even
+            // in silence. One that has gone this long without a word has wedged
+            // (seen after the app was interrupted mid-round); without this the
+            // game would wait on it forever.
+            normalRoundStartedAt = -1f;
+            Debug.LogWarning("VoiceCommand: no result from the recognizer in " + NormalRoundTimeout + " s - restarting it");
+            SetListening(false);
+            try { if (SpeechToText.IsBusy()) SpeechToText.Cancel(); }
+            catch (Exception e) { Debug.LogWarning("VoiceCommand: couldn't cancel a stuck round: " + e.Message); }
+            ScheduleRestart();
+        }
         else if (bridgeRound && Time.realtimeSinceStartup - bridgeRoundStarted > BridgeRoundTimeout)
         {
             int rate = 16000;
@@ -806,10 +822,12 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
 
             if (permission == SpeechToText.Permission.Granted)
             {
+                permissionDenied = false;
                 StartListening();
             }
             else
             {
+                permissionDenied = true;
                 SetStatusText("Microphone permission denied. Voice commands won't work.");
                 SetListening(false);
                 if (OnMicrophoneUnavailable != null) OnMicrophoneUnavailable();
@@ -848,7 +866,112 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
         // The recognizer must open the microphone first every time: a
         // recording still running from the last round can leave it with none.
         if (stressCapture != null) stressCapture.Stop();
-        SpeechToText.Start(this, useFreeFormLanguageModel, preferOfflineRecognition: false);
+        if (SpeechToText.Start(this, useFreeFormLanguageModel, preferOfflineRecognition: false))
+        {
+            normalRoundStartedAt = Time.realtimeSinceStartup;
+        }
+        else
+        {
+            // The plugin refused to start (no recognition service, or it is
+            // still tearing the last session down). No callback will ever come
+            // for a round that never started, so without this the game would
+            // simply stop listening - the child talks and nothing happens.
+            normalRoundStartedAt = -1f;
+            NoteHardFailure("the recognizer would not start");
+            ScheduleRestart();
+        }
+#endif
+    }
+
+    // ---- Failures the child cannot fix by speaking (QA fix, Dec 2026) -------
+    //
+    // Before: every failed round restarted listening 0.5 s later, forever. With
+    // no internet, or with the Google app denied the microphone (error 9), that
+    // was a silent loop - the recognizer failing twice a second, the phone
+    // working hard, and the child saying the word into a game that could not
+    // hear it, with no message. Now a run of such failures backs off (up to
+    // MaxRestartDelay between tries, so it recovers on its own once the network
+    // is back) and raises OnMicrophoneUnavailable once per run, which is what
+    // makes Rachel and the mic button tell the child something is wrong.
+    // Silence (6), no match (7), our own cancel (0), and the recognizer being
+    // briefly busy or reset (5, 8) are ordinary and are not counted.
+
+    private const int HardFailuresBeforeReport = 3;
+    private const float MaxRestartDelay = 5f;
+    private const float NormalRoundTimeout = 20f;
+
+    private int hardFailureStreak;
+    private bool reportedUnavailable;
+    private bool permissionDenied;
+    private float normalRoundStartedAt = -1f;
+
+    private static bool IsHardError(int code)
+    {
+        return code != 0 && code != 5 && code != 6 && code != 7 && code != 8;
+    }
+
+    private void NoteHardFailure(string why)
+    {
+        hardFailureStreak++;
+        Debug.LogWarning("VoiceCommand: recognition failed (" + why + "), " + hardFailureStreak + " in a row");
+        if (!reportedUnavailable && hardFailureStreak >= HardFailuresBeforeReport)
+        {
+            reportedUnavailable = true;
+            if (OnMicrophoneUnavailable != null) OnMicrophoneUnavailable();
+        }
+    }
+
+    private void NoteRecognizerWorked()
+    {
+        hardFailureStreak = 0;
+        reportedUnavailable = false;
+    }
+
+    private float CurrentRestartDelay()
+    {
+        if (hardFailureStreak <= 0) return restartDelay;
+        return Mathf.Min(MaxRestartDelay, Mathf.Max(0.5f, restartDelay) * Mathf.Pow(2f, hardFailureStreak - 1));
+    }
+
+    private void ScheduleRestart()
+    {
+        if (!listenContinuously || isSuspended || isShuttingDown) return;
+        CancelInvoke(nameof(StartListening));
+        Invoke(nameof(StartListening), CurrentRestartDelay());
+    }
+
+    /// <summary>
+    /// The app going to the background (the home button, a notification, the
+    /// screen turning off) takes the microphone away mid-round. Let it go
+    /// cleanly, and when the child comes back start listening again - also
+    /// picking up a microphone permission granted in Settings meanwhile, which
+    /// used to need the mic button pressed before the game would notice.
+    /// </summary>
+    void OnApplicationPause(bool paused)
+    {
+#if !UNITY_EDITOR
+        if (isShuttingDown || !isInitialized) return;
+        if (paused)
+        {
+            normalRoundStartedAt = -1f;
+            CancelInvoke(nameof(StartListening));
+            StopBridgeRound();
+            try { if (SpeechToText.IsBusy()) SpeechToText.Cancel(); }
+            catch (Exception e) { Debug.LogWarning("VoiceCommand: couldn't stop recognition on pause: " + e.Message); }
+            SetListening(false);
+            return;
+        }
+
+        if (permissionDenied)
+        {
+            if (!SpeechToText.CheckPermission()) return;
+            permissionDenied = false;
+        }
+        if (!isSuspended)
+        {
+            CancelInvoke(nameof(StartListening));
+            Invoke(nameof(StartListening), 0.5f);
+        }
 #endif
     }
 
@@ -989,7 +1112,10 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
         partialsThisSession++;
 
         // Live partial results, shown as they come in (before the final result).
-        SetStatusText("Recognized (partial):\n\"" + spokenText + "\"");
+        // Not written to the log in a release build: they arrive several
+        // times a second while the child talks, every log line carries a
+        // stack trace on Android, and the final result is logged anyway.
+        SetStatusText("Recognized (partial):\n\"" + spokenText + "\"", Debug.isDebugBuild);
     }
 
     void ISpeechToTextListener.OnResultReceived(string spokenText, int? errorCode)
@@ -1023,12 +1149,14 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
 
         resultAtMs = arrivedAtMs;
         latencyIsReal = true;
+        normalRoundStartedAt = -1f;
 
         if (errorCode.HasValue)
         {
             // Recognition failed for this attempt (e.g. no speech detected, no
             // internet, etc.) — handle gracefully, never crash.
             SetStatusText("Recognition error (code " + errorCode.Value + "). Try again.");
+            if (IsHardError(errorCode.Value)) NoteHardFailure("error code " + errorCode.Value);
 
             // Counted whether or not speech began: a recognizer that could not
             // get the microphone never hears speech begin at all.
@@ -1066,14 +1194,12 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
                         " empty recognizer results in a row while recording - it may not be sharing the microphone");
             }
             else failuresWhileCapturing = 0;
+            NoteRecognizerWorked();
             ProcessRecognizedText(spokenText, CollectEvidence());
         }
         capturedThisRound = false;
 
-        if (listenContinuously && !isSuspended)
-        {
-            Invoke(nameof(StartListening), restartDelay);
-        }
+        ScheduleRestart();
     }
 
     /// <summary>
@@ -1198,9 +1324,9 @@ public class VoiceCommand : MonoBehaviour, ISpeechToTextListener
         }
     }
 
-    private void SetStatusText(string text)
+    private void SetStatusText(string text, bool log = true)
     {
-        Debug.Log("VoiceCommand: " + text);
+        if (log) Debug.Log("VoiceCommand: " + text);
         if (recognizedTextDisplay != null)
         {
             recognizedTextDisplay.text = text;

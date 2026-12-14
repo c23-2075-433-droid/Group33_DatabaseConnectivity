@@ -83,6 +83,17 @@ public abstract class MiniGameController : MonoBehaviour
     protected virtual void OnPaused() { }
     protected virtual void OnResumed() { }
 
+    /// <summary>
+    /// The app went to the background mid-level (home button, a notification,
+    /// the screen locking). Pause, so the child comes back to the pause panel
+    /// rather than to a round that carried on - in Sabihin Mo! a listening
+    /// window that ran out while they were away and counted as silence.
+    /// </summary>
+    void OnApplicationPause(bool paused)
+    {
+        if (paused && !Finished) Pause();
+    }
+
     protected virtual void Update()
     {
         // Android's back button opens the pause menu, and closes it again.

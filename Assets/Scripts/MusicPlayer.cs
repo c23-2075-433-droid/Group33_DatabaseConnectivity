@@ -77,6 +77,11 @@ public class MusicPlayer : MonoBehaviour
     private VoiceNarrator narrator;
     private VoiceCommand voice;
     private float lookAgainAt;
+    // When the current scene was loaded. Menus and most mini games have no
+    // narrator or recognizer at all, so after the first few seconds the search
+    // for them slows down instead of running twice a second for as long as the
+    // screen is open.
+    private float sceneLoadedAt;
 
     void Awake()
     {
@@ -152,6 +157,7 @@ public class MusicPlayer : MonoBehaviour
         // references we cached belong to a scene that no longer exists.
         narrator = null;
         voice = null;
+        sceneLoadedAt = Time.unscaledTime;
         Apply(scene.name);
     }
 
@@ -217,7 +223,7 @@ public class MusicPlayer : MonoBehaviour
         // when a scene has only just loaded.
         if ((narrator == null || voice == null) && Time.unscaledTime >= lookAgainAt)
         {
-            lookAgainAt = Time.unscaledTime + 0.5f;
+            lookAgainAt = Time.unscaledTime + (Time.unscaledTime - sceneLoadedAt < 5f ? 0.5f : 2f);
             if (narrator == null) narrator = FindAnyObjectByType<VoiceNarrator>();
             if (voice == null) voice = FindAnyObjectByType<VoiceCommand>();
         }

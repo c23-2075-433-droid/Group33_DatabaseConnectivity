@@ -36,19 +36,37 @@ public class SceneFader : MonoBehaviour
     /// <summary>
     /// Fades to black, then loads the named scene. Ignores repeat calls so a
     /// second trigger can't start two loads.
+    ///
+    /// Leaving is NOT finishing. This used to mark the scene being left as
+    /// complete on every call, which was right for the way out of a finished
+    /// scene but also caught the in-level Back button (GameplayHUD) and the
+    /// level select's own buttons: a child could open a scene, press Back, and
+    /// find the next scene unlocked - and "LevelSelect" ended up in the save
+    /// file's completed list. Callers that leave a FINISHED scene say so with
+    /// FadeOutAndLoadFinished.
     /// </summary>
     public void FadeOutAndLoad(string sceneName)
+    {
+        FadeOutAndLoad(sceneName, false);
+    }
+
+    /// <summary>
+    /// The way out of a scene the child has just finished: marks it complete
+    /// (which opens the next step on the map) and then fades and loads.
+    /// </summary>
+    public void FadeOutAndLoadFinished(string sceneName)
+    {
+        FadeOutAndLoad(sceneName, true);
+    }
+
+    private void FadeOutAndLoad(string sceneName, bool sceneFinished)
     {
         if (isLoading || string.IsNullOrEmpty(sceneName)) return;
         isLoading = true;
 
-        // Every scene hands on through here, so this is the one place that
-        // knows a scene has been finished. The map unlocks step by step now,
-        // not level by level, and only the last scene of a level has a
-        // SessionScoreTracker - without this the middle scenes would open
-        // nothing and the path would stay locked behind Scene 1. Marked after
-        // the guard, so a scene with nowhere to go does not count as passed.
-        LevelProgress.MarkSceneComplete(SceneManager.GetActiveScene().name);
+        // Marked after the guard, so a scene with nowhere to go does not count
+        // as passed.
+        if (sceneFinished) LevelProgress.MarkSceneComplete(SceneManager.GetActiveScene().name);
         StartCoroutine(FadeRoutine(CurrentAlpha(), 1f, fadeOutDuration,
             () => SceneManager.LoadScene(sceneName)));
     }

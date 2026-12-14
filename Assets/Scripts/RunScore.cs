@@ -10,18 +10,81 @@ using System.Collections.Generic;
 /// which quietly dropped Bangon, Tayo and Lakad from the bedroom before it.
 ///
 /// Static rather than a DontDestroyOnLoad object, because there is nothing to
-/// keep alive: two ints that need to outlive a scene load. RunScoreCounter
+/// keep alive: a few counts that need to outlive a scene load. RunScoreCounter
 /// adds to this in each scene; SessionScoreTracker reads it when it saves.
+///
+/// Each scene keeps its OWN tally inside the run (QA fix, Dec 2026). The run
+/// used to be three bare totals that only a level's first scene ever cleared,
+/// which went wrong two ways:
+///
+///   - a child who left mid-level with the Back button left their counts
+///     behind, and whoever next opened a later scene from the map - another
+///     child, on a shared classroom tablet - inherited them, points and all;
+///   - replaying scene 3 from its own summary added scene 3's words a second
+///     time, so a level's points grew with every replay of a middle scene.
+///
+/// Now a replayed scene replaces what it scored last time, and the whole run
+/// is dropped the moment a scene starts for a different player or a different
+/// level. The totals are the sum of the scenes, so every caller reads exactly
+/// what it read before. The scoring rules themselves (PointsFor) are unchanged.
 /// </summary>
 public static class RunScore
 {
+    private class SceneTally
+    {
+        public string scene;
+        public int correct;
+        public int attempts;
+        public readonly List<string> words = new List<string>();
+    }
+
+    private static readonly List<SceneTally> scenes = new List<SceneTally>();
+    private static SceneTally current;
+    private static string owner;
+
+    /// <summary>
+    /// Called by RunScoreCounter as a scene starts. <paramref name="runOwner"/>
+    /// names the player and the level; a different one means a new run. A scene
+    /// already in this run is being replayed, so what it scored last time is
+    /// forgotten rather than counted twice.
+    /// </summary>
+    public static void BeginScene(string runOwner, string sceneName)
+    {
+        if (owner != runOwner)
+        {
+            Reset();
+            owner = runOwner;
+        }
+        scenes.RemoveAll(t => t.scene == sceneName);
+        current = new SceneTally { scene = sceneName ?? "" };
+        scenes.Add(current);
+    }
+
+    private static SceneTally Current
+    {
+        get
+        {
+            // A scene with no RunScoreCounter (or a test) still counts.
+            if (current == null)
+            {
+                current = new SceneTally { scene = "" };
+                scenes.Add(current);
+            }
+            return current;
+        }
+    }
+
     /// <summary>Words said correctly so far this run.</summary>
-    public static int Correct { get; private set; }
+    public static int Correct
+    {
+        get { int n = 0; foreach (SceneTally t in scenes) n += t.correct; return n; }
+    }
 
     /// <summary>Every voice attempt so far this run, right or wrong.</summary>
-    public static int Attempts { get; private set; }
-
-    private static readonly List<string> practised = new List<string>();
+    public static int Attempts
+    {
+        get { int n = 0; foreach (SceneTally t in scenes) n += t.attempts; return n; }
+    }
 
     /// <summary>
     /// The Filipino words said correctly this run, in the order they were
@@ -29,13 +92,30 @@ public static class RunScore
     /// and what a parent or teacher would actually want to know - two counts
     /// say how well it went, this says what was learned.
     /// </summary>
-    public static IList<string> Practised => practised.AsReadOnly();
+    public static IList<string> Practised
+    {
+        get
+        {
+            List<string> all = new List<string>();
+            foreach (SceneTally t in scenes)
+                foreach (string w in t.words)
+                    if (!ContainsIgnoreCase(all, w)) all.Add(w);
+            return all.AsReadOnly();
+        }
+    }
+
+    /// <summary>The words completed so far in the scene being played now.</summary>
+    public static IList<string> PractisedThisScene =>
+        current != null ? current.words.AsReadOnly() : new List<string>().AsReadOnly();
 
     /// <summary>
     /// How many of the attempts landed, 0..1. Used for the star rating, which
     /// is why it reports 0 rather than dividing by zero on an empty run.
     /// </summary>
-    public static float Accuracy => Attempts > 0 ? (float)Correct / Attempts : 0f;
+    public static float Accuracy
+    {
+        get { int a = Attempts; return a > 0 ? (float)Correct / a : 0f; }
+    }
 
     /// <summary>
     /// Points per word said correctly, and the most an accurate run can add on
@@ -67,11 +147,12 @@ public static class RunScore
     /// <summary>The whole run's score so far.</summary>
     public static int Points => PointsFor(Correct, Attempts);
 
-    /// <summary>Records one voice attempt.</summary>
+    /// <summary>Records one voice attempt, against the scene being played.</summary>
     public static void Add(bool wasCorrect)
     {
-        Attempts++;
-        if (wasCorrect) Correct++;
+        SceneTally t = Current;
+        t.attempts++;
+        if (wasCorrect) t.correct++;
     }
 
     /// <summary>
@@ -83,13 +164,9 @@ public static class RunScore
     public static void NotePractised(string word)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
-
         string trimmed = word.Trim();
-        foreach (string seen in practised)
-        {
-            if (string.Equals(seen, trimmed, System.StringComparison.OrdinalIgnoreCase)) return;
-        }
-        practised.Add(trimmed);
+        List<string> words = Current.words;
+        if (!ContainsIgnoreCase(words, trimmed)) words.Add(trimmed);
     }
 
     /// <summary>
@@ -99,8 +176,15 @@ public static class RunScore
     /// </summary>
     public static void Reset()
     {
-        Correct = 0;
-        Attempts = 0;
-        practised.Clear();
+        scenes.Clear();
+        current = null;
+        owner = null;
+    }
+
+    private static bool ContainsIgnoreCase(List<string> list, string word)
+    {
+        foreach (string seen in list)
+            if (string.Equals(seen, word, System.StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 }

@@ -46,7 +46,7 @@ public static class VolumeSettings
         set
         {
             PlayerPrefs.SetFloat(MasterKey, Mathf.Clamp01(value));
-            PlayerPrefs.Save();
+            SaveSoon();
             Apply();
         }
     }
@@ -58,7 +58,7 @@ public static class VolumeSettings
         set
         {
             PlayerPrefs.SetFloat(NarrationKey, Mathf.Clamp01(value));
-            PlayerPrefs.Save();
+            SaveSoon();
             Apply();
         }
     }
@@ -93,7 +93,7 @@ public static class VolumeSettings
         set
         {
             PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value));
-            PlayerPrefs.Save();
+            SaveSoon();
             Apply();
         }
     }
@@ -111,7 +111,7 @@ public static class VolumeSettings
         set
         {
             PlayerPrefs.SetFloat(EffectsKey, Mathf.Clamp01(value));
-            PlayerPrefs.Save();
+            SaveSoon();
             Apply();
         }
     }
@@ -125,6 +125,53 @@ public static class VolumeSettings
             PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
             PlayerPrefs.Save();
             Apply();
+        }
+    }
+
+    /// <summary>
+    /// Saves a slider's value shortly after it stops moving. The sliders set
+    /// these on every step of a drag, and PlayerPrefs.Save() is a disk write
+    /// on Android - dozens of them per drag for one value. The save still
+    /// happens at once if the app is sent to the background or closed, so
+    /// nothing set is lost. The on/off toggles keep saving immediately.
+    /// </summary>
+    private static void SaveSoon()
+    {
+        if (!Application.isPlaying) { PlayerPrefs.Save(); return; }
+        PendingSave.Request();
+    }
+
+    private class PendingSave : MonoBehaviour
+    {
+        private const float Delay = 0.5f;
+        private static PendingSave instance;
+        private float saveAt;
+
+        public static void Request()
+        {
+            if (instance == null)
+            {
+                GameObject go = new GameObject("VolumeSettingsSaver");
+                go.hideFlags = HideFlags.HideAndDontSave;
+                DontDestroyOnLoad(go);
+                instance = go.AddComponent<PendingSave>();
+            }
+            instance.saveAt = Time.unscaledTime + Delay;
+            instance.enabled = true;
+        }
+
+        void Update()
+        {
+            if (Time.unscaledTime >= saveAt) SaveNow();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused && enabled) SaveNow(); }
+        void OnApplicationQuit() { if (enabled) SaveNow(); }
+
+        private void SaveNow()
+        {
+            PlayerPrefs.Save();
+            enabled = false;
         }
     }
 
