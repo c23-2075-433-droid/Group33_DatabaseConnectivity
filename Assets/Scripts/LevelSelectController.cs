@@ -207,8 +207,15 @@ public class LevelSelectController : MonoBehaviour
 
             if (node.stars == null) continue;
             for (int i = 0; i < node.stars.Length; i++)
-                if (node.stars[i] != null)
-                    AddPop(node.stars[i].gameObject, delay + 0.12f + i * 0.04f, 0f);
+            {
+                if (node.stars[i] == null) continue;
+                AddPop(node.stars[i].gameObject, delay + 0.12f + i * 0.04f, 0f);
+
+                // Twinkles once its pop has settled - if earned, which
+                // ShowStars decides below.
+                GameObject star = node.stars[i].gameObject;
+                if (star.GetComponent<StarTwinkle>() == null) star.AddComponent<StarTwinkle>();
+            }
         }
 
         // The levels page's banner drops each time the page opens, and the
@@ -342,6 +349,9 @@ public class LevelSelectController : MonoBehaviour
             if (star == null) continue;
             Sprite face = i < earned ? starOnSprite : starOffSprite;
             if (face != null) star.sprite = face;
+
+            StarTwinkle twinkle = star.GetComponent<StarTwinkle>();
+            if (twinkle != null) twinkle.lit = i < earned;
         }
     }
 
