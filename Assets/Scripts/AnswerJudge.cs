@@ -234,8 +234,20 @@ public static class AnswerJudge
             return JudgeLenient(spokenText, targetWord, acceptedVariants, evidence, settings);
 
         Result r = JudgeStrict(spokenText, targetWord, acceptedVariants, evidence);
-        if (settings.verifyOnlyTrustedWords && r.pattern != null && r.outcome == Outcome.Unclear &&
-            !PronunciationReferences.For(targetWord).trusted)
+        bool untrustedReference = settings.verifyOnlyTrustedWords && r.pattern != null &&
+                                  !PronunciationReferences.For(targetWord).trusted;
+        if (untrustedReference && r.outcome == Outcome.Correct && !r.stressUnverified)
+        {
+            // An untrusted reference cannot VERIFY a stress either: it is
+            // untrusted because the moved stress can land on Rachel's side of
+            // its line (held-out tests: Kanan, Kuha, Sipilyo and Tuwa did). The
+            // answer still passes, as it always has; only the claim that its
+            // stress was checked is withdrawn, so the attempt log stays honest.
+            r.stressUnverified = true;
+            r.reason = "accepted - the stress of " + r.pattern.Spoken +
+                       " cannot be verified reliably (not a trusted reference): " + r.reason;
+        }
+        if (untrustedReference && r.outcome == Outcome.Unclear)
         {
             // See Settings.verifyOnlyTrustedWords: this word's stress cannot be
             // verified reliably, so "not clear" does not hold the child back.
