@@ -12,10 +12,9 @@
 //
 // Two pieces are new to this layout and are not buttons in the same way:
 //
-//   the stack of books, bottom left, which is decoration. It has no Button
-//   and does not even take a raycast. It is there for an Almanac that does
-//   not exist yet, and a plate that does nothing when a child presses it is a
-//   worse promise than one that is plainly not a plate.
+//   the stack of books, bottom left, which opens the Almanac - the open
+//   book of every word the child has discovered. See AlmanacUIBuilder.cs,
+//   which makes it a button and builds the book on a canvas of its own.
 //
 //   the nickname holder, top right, which shows who is playing and drops two
 //   signs out from under it when tapped - CHANGE PROFILE and LEADERBOARDS.
@@ -128,10 +127,8 @@ public class BuildMainMenuScene
         GameObject title = CreateImage(canvasT, "Title", "menu_title", TitlePosition, TitleSize, true);
         title.GetComponent<Image>().raycastTarget = false;
 
-        // --- The stack of books, bottom left. Decoration, and deliberately
-        //     not a button: no Button component, and no raycast at all, so a
-        //     press lands on the menu behind it rather than on something that
-        //     looks pressable and is not. It is where an Almanac would go. ---
+        // --- The stack of books, bottom left. It opens the Almanac;
+        //     AlmanacUIBuilder (below) makes it a button once the blur exists. ---
         GameObject books = CreateImage(canvasT, "Books", "menu_books", BooksPosition, BooksSize, true);
         books.GetComponent<Image>().raycastTarget = false;
 
@@ -166,6 +163,10 @@ public class BuildMainMenuScene
         //     the game is installed, and after that only by CHANGE PROFILE -
         //     there is one nickname screen in this project and this is it. ---
         NicknameDialogBuilder.Dialog nicknameDialog = NicknameDialogBuilder.Build(canvasT);
+
+        // --- The Almanac: the books become a button, and the book they open
+        //     goes on its own canvas above this one (see AlmanacUIBuilder). ---
+        AlmanacUIBuilder.Build(books, blur);
 
         // --- Wire controller (SOUND is a toggle in the settings board now,
         //     so there is no separate mute icon on the menu itself) ---

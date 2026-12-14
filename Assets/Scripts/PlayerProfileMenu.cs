@@ -12,8 +12,8 @@ using UnityEngine.UI;
 /// while they are down, which is why the catcher behind them only closes the
 /// signs rather than swallowing the press entirely.
 ///
-/// The book in the opposite corner is NOT this. It is decoration - no Button,
-/// no raycast - and it stays that way until there is an Almanac behind it.
+/// The stack of books in the opposite corner is NOT this: it opens the
+/// Almanac (AlmanacPanel).
 /// </summary>
 public class PlayerProfileMenu : MonoBehaviour
 {
