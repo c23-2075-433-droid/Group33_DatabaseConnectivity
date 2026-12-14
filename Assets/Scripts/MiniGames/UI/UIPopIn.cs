@@ -50,9 +50,11 @@ public class UIPopIn : MonoBehaviour
         Playing = true;
         SetScale(startScale);
         float wait = delay + staggerPerSibling * t.GetSiblingIndex();
-        for (float e = 0; e < wait; e += Time.unscaledDeltaTime) yield return null;
+        // Capped like UIDropIn's, so the long frame a scene loads on cannot
+        // swallow the pop whole, or run it ahead of a banner it waits for.
+        for (float e = 0; e < wait; e += Mathf.Min(Time.unscaledDeltaTime, 1f / 20f)) yield return null;
 
-        for (float e = 0; e < duration; e += Time.unscaledDeltaTime)
+        for (float e = 0; e < duration; e += Mathf.Min(Time.unscaledDeltaTime, 1f / 20f))
         {
             float k = e / duration;
             // ease-out-back: a small overshoot, like a sticker pressed on

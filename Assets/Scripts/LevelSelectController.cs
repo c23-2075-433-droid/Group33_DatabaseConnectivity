@@ -112,6 +112,14 @@ public class LevelSelectController : MonoBehaviour
     public float popStagger = 0.08f;
     [Tooltip("Seconds each tile takes to grow to full size.")]
     public float popDuration = 0.32f;
+    [Tooltip("Seconds a title banner takes to drop in from above the screen.")]
+    public float bannerDropDuration = 0.5f;
+    [Tooltip("The share of the banner's drop that passes before the tiles start " +
+             "popping, so they arrive as it settles rather than all at once.")]
+    [Range(0f, 1f)] public float popsAfterBanner = 0.6f;
+
+    [Tooltip("YOUR ADVENTURE AWAITS. Found by name under the picker when empty.")]
+    public RectTransform pickerTitle;
 
     void Start()
     {
@@ -194,7 +202,7 @@ public class LevelSelectController : MonoBehaviour
             turnInPage.TryGetValue(page, out int turn);
             turnInPage[page] = turn + 1;
 
-            float delay = turn * popStagger;
+            float delay = TilesLead + turn * popStagger;
             AddPop(node.button.gameObject, delay, 0f);
 
             if (node.stars == null) continue;
@@ -203,11 +211,18 @@ public class LevelSelectController : MonoBehaviour
                     AddPop(node.stars[i].gameObject, delay + 0.12f + i * 0.04f, 0f);
         }
 
+        // The levels page's banner drops each time the page opens, and the
+        // tiles above wait TilesLead for it.
+        if (gridTitleImage != null) AddDrop(gridTitleImage.gameObject, 0f);
+
         // The first time, the scene is still fading in from black, so the
-        // boards wait until it is half up rather than pop unseen behind it.
+        // picker waits until it is half up rather than play unseen behind it.
         SceneFader fader = Object.FindAnyObjectByType<SceneFader>();
-        SetBoardPops(fader != null ? fader.fadeInDuration * 0.5f : 0f);
+        SetPickerEntrance(fader != null ? fader.fadeInDuration * 0.5f : 0f);
     }
+
+    /// <summary>How long the tiles or boards wait for their banner.</summary>
+    private float TilesLead => bannerDropDuration * popsAfterBanner;
 
     /// <summary>
     /// Press squash on every tile and board, a wobble on the locked ones, and
@@ -248,15 +263,35 @@ public class LevelSelectController : MonoBehaviour
         return motion != null ? motion : target.AddComponent<LevelButtonMotion>();
     }
 
-    /// <summary>Staggers the place boards, after <paramref name="lead"/> seconds.</summary>
-    private void SetBoardPops(float lead)
+    /// <summary>
+    /// The picker's banner after <paramref name="lead"/> seconds, then the
+    /// place boards one by one as it settles.
+    /// </summary>
+    private void SetPickerEntrance(float lead)
     {
+        if (pickerTitle == null && pickerRoot != null)
+            pickerTitle = pickerRoot.transform.Find("Title") as RectTransform;
+        if (pickerTitle != null) AddDrop(pickerTitle.gameObject, lead);
+
         if (places == null) return;
+        lead += pickerTitle != null ? TilesLead : 0f;
         for (int i = 0; i < places.Length; i++)
         {
             if (places[i] != null && places[i].boardButton != null)
                 AddPop(places[i].boardButton.gameObject, lead + i * popStagger * 1.5f, 0f);
         }
+    }
+
+    private void AddDrop(GameObject target, float delay)
+    {
+        UIDropIn drop = target.GetComponent<UIDropIn>();
+        if (drop == null) drop = target.AddComponent<UIDropIn>();
+        drop.delay = delay;
+        drop.duration = bannerDropDuration;
+
+        // On screen already (the picker's, on the first frame): restart it so
+        // the delay just set is the one it uses.
+        if (target.activeInHierarchy) { drop.enabled = false; drop.enabled = true; }
     }
 
     private void AddPop(GameObject target, float delay, float startScale)
@@ -337,7 +372,7 @@ public class LevelSelectController : MonoBehaviour
         if (gridRoot != null) gridRoot.SetActive(true);
 
         // Coming back to the picker from here involves no fade.
-        SetBoardPops(0f);
+        SetPickerEntrance(0f);
     }
 
     /// <summary>
