@@ -62,6 +62,12 @@ public class VoicePromptDirector : MonoBehaviour
              "frame. Turn this off to hear the original drill-style prompting.")]
     public bool tellTheStory = true;
 
+    [Tooltip("For a word already taught earlier in this sitting, skip its story line and go " +
+             "straight to the one-line reminder and the instruction - less waiting before the " +
+             "child gets to speak. Story lines the instruction depends on are still played: " +
+             "see NarratorScript.StoryNeededOnReview. New words always get the full teaching.")]
+    public bool skipStoryOnReviewWords = true;
+
     [Tooltip("After a correct answer, play the scene's praise line (rachel_lX_sY_<word>_done) " +
              "after \"Tama!\". Off skips only that line: \"Tama!\", the word's action, the " +
              "score and the next word are unchanged. Set from PraiseLineSetting when the " +
@@ -201,8 +207,16 @@ public class VoicePromptDirector : MonoBehaviour
 
         if (tellTheStory)
         {
-            narrator.SpeakLine(NarratorScript.StoryId(scene, objective.word));
-            narrator.SpeakLine(VocabularyMemory.HasBeenTaught(objective.word)
+            bool review = VocabularyMemory.HasBeenTaught(objective.word);
+            string story = NarratorScript.StoryId(scene, objective.word);
+
+            // A review word skips the scene-setting: the child knows the word,
+            // and the intro or the last praise line has already said where
+            // Kylo is. Kept where the instruction needs it (see the list).
+            if (!review || !skipStoryOnReviewWords || NarratorScript.StoryNeededOnReview.Contains(story))
+                narrator.SpeakLine(story);
+
+            narrator.SpeakLine(review
                 ? NarratorScript.RecallId(objective.word)
                 : NarratorScript.TeachId(objective.word));
 

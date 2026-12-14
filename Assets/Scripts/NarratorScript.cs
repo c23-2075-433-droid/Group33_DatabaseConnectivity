@@ -70,6 +70,30 @@ public static class NarratorScript
     }
 
     /// <summary>
+    /// Story lines still played when their word is a review word (see
+    /// VoicePromptDirector.skipStoryOnReviewWords), because the instruction
+    /// after them does not make sense alone. Most say "it", "him" or "them"
+    /// about something only the story line names - "Ask him to open it" needs
+    /// "The guard is standing beside the gate" - and Tingin's carries the
+    /// plot: the glow at the end of the street is where the chapter goes.
+    ///
+    /// Found by reading each review word's story line against the line
+    /// before it and its instruction. Re-check when a scene's words or lines
+    /// change.
+    /// </summary>
+    public static readonly HashSet<string> StoryNeededOnReview = new HashSet<string>
+    {
+        "rachel_l2_s1_bukas_story",    // "Ask him to open it" - him = the guard
+        "rachel_l2_s4_kuha_story",     // "get it for him"     - it = the snack
+        "rachel_l2_s5_ligpit_story",   // "Tidy it up"         - it = book, notebook, pencil
+        "rachel_l2_s5_kunin_story",    // "pick it up"         - it = the bag
+        "rachel_l3_s1_pasok_story",    // "Take him in"        - in = the open park gate
+        "rachel_l3_s3_bati_story",     // "Make him welcome"   - him = the third child
+        "rachel_l3_s5_paalam_story",   // "Send them off"      - them = his friends, leaving
+        "rachel_l3_s5_tingin_story",   // the glow down the street: the plot's next step
+    };
+
+    /// <summary>
     /// The instruction, e.g. "rachel_l1_s1_bangon_ask". Its text holds a
     /// {word} placeholder which VoiceNarrator replaces with the word itself,
     /// spoken from word_&lt;word&gt;.wav - see VoiceNarrator.SpeakAsk.
