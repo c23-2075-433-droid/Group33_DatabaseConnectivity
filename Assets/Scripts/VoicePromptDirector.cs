@@ -30,6 +30,13 @@ public class VoicePromptDirector : MonoBehaviour
     [Tooltip("Misses on the same word before Rachel points at the replay button.")]
     public int missesBeforeReplayHint = 4;
 
+    [Tooltip("Misses on the same word before Rachel says it one last time and the story moves on " +
+             "without it. Kylo still does the word's action, but it is not counted as said: no " +
+             "\"Tama!\", not marked practised, and every miss still counts against accuracy. " +
+             "Exists because the recognizer can keep rejecting a child who says the word right. " +
+             "0 turns it off (unlimited tries, the old behaviour).")]
+    public int missesBeforeMoveOn = 5;
+
     [Header("Silence")]
     [Tooltip("Seconds of silence before Rachel encourages the player. Reset by any speech, right or wrong.")]
     public float idleNudgeSeconds = 10f;
@@ -256,6 +263,19 @@ public class VoicePromptDirector : MonoBehaviour
 
         missCount++;
         notHeardCount = 0;
+
+        // Checked before anything else, the wrong-stress case included: past
+        // this many misses another try is more likely to discourage than to
+        // teach. Rachel models the word one last time and the story goes on.
+        if (missesBeforeMoveOn > 0 && missCount >= missesBeforeMoveOn)
+        {
+            string word = currentObjective.word;
+            currentObjective = null;
+            narrator.SpeakHint(word);
+            narrator.SpeakLine(NarratorScript.MoveOn);
+            controller.MoveOnWithoutAnswer();
+            return;
+        }
 
         // The right letters with the stress on the wrong syllable: the child
         // said the OTHER word (táyo, "we", for tayô, "stand up"). "Malapit

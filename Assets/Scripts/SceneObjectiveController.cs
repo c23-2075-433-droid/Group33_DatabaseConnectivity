@@ -360,6 +360,49 @@ public class SceneObjectiveController : MonoBehaviour
         // next one came down to which of them subscribed first.
         OnObjectiveCompleted?.Invoke(objective.word);
 
+        AdvancePastCurrent();
+    }
+
+    /// <summary>
+    /// Raised when the current word is left behind without being answered,
+    /// by MoveOnWithoutAnswer. Separate from OnObjectiveCompleted on purpose:
+    /// that one means the child said the word, and is what "Tama!", the
+    /// score's practised-words list and the HUD's correct count listen to.
+    /// </summary>
+    public event System.Action<string> OnObjectiveSkipped;
+
+    /// <summary>
+    /// Leaves the current word behind as if it had been answered, without
+    /// reporting it as answered: the word's action still plays, so the story
+    /// keeps making sense, and the scene goes on to the next word (or ends).
+    ///
+    /// For a child the recognizer keeps marking wrong. Children's speech is
+    /// recognised far less reliably than adults', so a child saying the word
+    /// right can still miss again and again, and with no way past it the
+    /// game stops being playable. VoicePromptDirector calls this after
+    /// missesBeforeMoveOn misses. The misses themselves were already counted
+    /// as attempts by RunScoreCounter, so the score stays honest.
+    /// </summary>
+    public void MoveOnWithoutAnswer()
+    {
+        if (isPaused) return;
+        if (currentIndex < 0 || currentIndex >= objectives.Length) return;
+
+        SceneObjective objective = objectives[currentIndex];
+        if (objective.promptRoot != null) objective.promptRoot.SetActive(false);
+        objective.onCorrect?.Invoke();   // the story still needs its action
+
+        OnObjectiveSkipped?.Invoke(objective.word);
+
+        AdvancePastCurrent();
+    }
+
+    /// <summary>
+    /// Goes on from the current word once its action has been started: at
+    /// once, or after the action finishes when waitForActionToFinish is on.
+    /// </summary>
+    private void AdvancePastCurrent()
+    {
         if (!waitForActionToFinish)
         {
             ShowObjective(currentIndex + 1);

@@ -44,6 +44,7 @@ public static class NarratorScript
     // --- Help ---
     public const string HintListen = "rachel_hint_pakinggan";
     public const string HintReplay = "rachel_hint_replay";
+    public const string MoveOn     = "rachel_hint_moveon";
     public const string IdleNudge  = "rachel_nudge_idle";
 
     /// <summary>The three correct-answer cues, rotated in order so the same one never lands twice running.</summary>
@@ -232,6 +233,7 @@ public static class NarratorScript
 
         { HintListen,    "Pakinggan mong mabuti. Listen carefully." },
         { HintReplay,    "Press the blue button to hear the word again." },
+        { MoveOn,        "Ayos lang! That one is tricky. Let's keep going." },
         { IdleNudge,     "Kaya mo 'yan! Go on, you can do it." },
     };
 
