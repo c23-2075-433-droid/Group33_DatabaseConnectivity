@@ -469,6 +469,11 @@ public class SceneObjectiveController : MonoBehaviour
         // a boy still halfway to the door.
         WalkOffAndFade[] exits = FindObjectsByType<WalkOffAndFade>(FindObjectsSortMode.None);
 
+        // And the fifth: a figure carried along a path. Parke Scene 1's
+        // "Dausdos" walks a stand-in Kylo across the deck and down the slide
+        // (PathSequence), about five seconds, none of it seen by the others.
+        PathSequence[] paths = FindObjectsByType<PathSequence>(FindObjectsSortMode.None);
+
         float waited = 0f;
 
         // The other half of the same problem: "Bangon" starts a sit-up
@@ -478,7 +483,8 @@ public class SceneObjectiveController : MonoBehaviour
         // bed. That one reports itself through PlayerMovement.IsPosing rather
         // than a PoseSequence, so both have to be asked.
         while (waited < maxActionWait && (IsActing() || IsPosePlaying(poses) ||
-                                          IsEntering(entries) || IsLeaving(exits)))
+                                          IsEntering(entries) || IsLeaving(exits) ||
+                                          IsOnPath(paths)))
         {
             waited += Time.deltaTime;
             yield return null;
@@ -535,6 +541,14 @@ public class SceneObjectiveController : MonoBehaviour
         if (exits == null) return false;
         foreach (WalkOffAndFade e in exits)
             if (e != null && e.IsMoving) return true;
+        return false;
+    }
+
+    private static bool IsOnPath(PathSequence[] paths)
+    {
+        if (paths == null) return false;
+        foreach (PathSequence p in paths)
+            if (p != null && p.IsPlaying) return true;
         return false;
     }
 
